@@ -87,6 +87,12 @@ location.replace(legacy?'create/'+location.search+hash:'home/'+location.search);
     # Publish the scoped MVP as its own app after the shared wrappers are applied.
     if (main/'MVP').is_dir():
         shutil.copytree(main/'MVP', target/'mvp')
+    # Independent visual study; the current app's Home stays unchanged.
+    review=main/'Integration/previews/home-quiet.html'
+    if review.is_file():
+        destination=target/'design-review/home-quiet/index.html'
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(review,destination)
 
 if __name__=='__main__':
     assemble(*sys.argv[1:])
