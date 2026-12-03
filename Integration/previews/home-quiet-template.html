@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Home · 素雅藏风试稿 · Journey in Me</title>
+<title>Home · 纸白墨线试稿 · Journey in Me</title>
 <style>
 :root{
- --color-review:#ECEEE8;--color-review-ink:#303831;--color-review-muted:#666F65;--color-review-line:#D5D9D1;
+ --color-review:#ECEBE7;--color-review-ink:#292826;--color-review-muted:#6C6A65;--color-review-line:#D7D4CD;
  --color-before-bg:#F3EBDD;--color-before-surface:#FBF6ED;--color-before-ink:#363A32;--color-before-muted:#68675B;--color-before-line:#D9CDBB;--color-before-primary:#4F6557;--color-before-nav:#E0E2CF;
- --color-bg:#F8F8F4;--color-surface:#EEF1EA;--color-ink:#303A33;--color-muted:#626D63;--color-line:#DEE3DA;--color-primary:#506659;--color-accent:#8D5649;--color-avatar:#E6EAE1;
+ --color-bg:#FCFBF8;--color-surface:#F4F2ED;--color-ink:#292826;--color-muted:#6C6A65;--color-line:#D9D5CC;--color-primary:#292826;--color-accent:#292826;--color-avatar:#ECE9E1;--color-paper-grain:#77736B;
  --font-ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;--font-display:ui-serif,"New York",Georgia,"Times New Roman",serif;
  --radius-none:0;--radius-card:6px;--radius-current:16px;--radius-device:28px;--radius-review:8px;--radius-round:50%;
  --space-0:0;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
@@ -51,18 +51,22 @@
 .hj-bottom{height:var(--height-nav);flex:none;position:relative;background:var(--app-bg);border-top:var(--stroke-border) solid var(--app-line);padding:var(--space-3) var(--space-4) var(--space-0)}.hj-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.hj-nav-item{display:flex;align-items:center;flex-direction:column;gap:var(--space-1);min-height:var(--size-tap);font:400 var(--size-nav)/var(--line-nav) var(--font-ui);position:relative;isolation:isolate;color:var(--app-muted)}.hj-nav-item svg{width:var(--size-nav-icon);height:var(--size-nav-icon)}.hj-nav-item:first-child{color:var(--app-primary)}.hj-nav-item:first-child:before{content:'';position:absolute;width:var(--size-tap);height:var(--space-8);top:calc(-1 * var(--space-1));background:var(--color-before-nav);border-radius:48% 52% 43% 57%;transform:rotate(-7deg);z-index:-1}.hj-home-indicator{position:absolute;left:50%;bottom:var(--space-2);width:112px;height:var(--space-1);border-radius:var(--radius-card);background:var(--app-ink);transform:translateX(-50%)}
 .hj-a11y{position:absolute;width:var(--stroke-border);height:var(--stroke-border);overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
 .before .hj-section-title{font:500 20px/28px var(--font-ui)}
-/* Candidate: neutral space, tinted metric surface, divider-only supporting sections. */
+/* Candidate 02: paper white and ink, with eave bands and restrained window framing. */
+.after .hj-phone{isolation:isolate}
+.after .hj-phone:before{content:'';position:absolute;inset:var(--space-0);z-index:-1;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
 .after .hj-profile-ring{border-color:transparent}.after .hj-top{height:var(--space-12)}.after .hj-welcome{padding-top:var(--space-4);padding-bottom:var(--space-6)}
-.after .hj-section-head{padding-bottom:var(--space-3)}.after .hj-story{flex-basis:min(288px,calc(100cqw - var(--space-12)));height:192px;padding:var(--space-6);border:var(--space-0);border-radius:var(--radius-card);background:var(--app-surface);box-shadow:var(--shadow-none)}
-.after .hj-story:first-child:before{content:'';position:absolute;left:var(--space-6);top:var(--space-4);width:var(--space-8);height:var(--stroke-accent);background:var(--color-accent)}
+.after .hj-section-head{padding-bottom:var(--space-3)}.after .hj-story{flex-basis:min(288px,calc(100cqw - var(--space-12)));height:192px;padding:var(--space-6);border:var(--stroke-border) solid var(--app-line);border-top:var(--space-1) solid var(--app-ink);border-radius:var(--radius-none);background:transparent;box-shadow:var(--shadow-none)}
+.after .hj-story:before{content:'';position:absolute;left:var(--space-1);right:var(--space-1);top:var(--space-1);height:var(--space-2);border-top:var(--stroke-border) solid var(--app-ink);border-left:var(--stroke-border) solid var(--app-ink);border-right:var(--stroke-border) solid var(--app-ink);pointer-events:none}
 .after .hj-story-main{font-size:var(--size-number);line-height:var(--line-number);margin-top:var(--space-2);letter-spacing:-.035em}.after .hj-story-main.hj-course{font-size:var(--size-section);line-height:var(--line-section)}.after .hj-unit{font-size:var(--size-section);letter-spacing:normal}.after .hj-story-note{margin-top:var(--space-2)}
 .after .hj-pager{height:var(--space-10);margin-bottom:var(--space-4)}.after .hj-dot{width:var(--space-1);height:var(--space-1)}.after .hj-dot[data-current=true]{width:var(--space-3)}
 .after .hj-reflection-row{padding:var(--space-4) var(--space-0);border:var(--space-0);border-bottom:var(--stroke-border) solid var(--app-line);border-radius:var(--radius-none);background:transparent;box-shadow:var(--shadow-none)}
 .after .hj-reflection>.hj-section-title{margin-bottom:var(--space-1)}.after .hj-reflection-row>svg{color:var(--app-primary);width:var(--space-5);height:var(--space-5);margin-top:var(--space-1)}
 .after .hj-mood{padding:var(--space-5) var(--space-0) var(--space-0);margin-top:var(--space-0);border:var(--space-0);border-radius:var(--radius-none);background:transparent;box-shadow:var(--shadow-none)}.after .hj-mood-face{background:var(--color-avatar)}.after .hj-day:last-child .hj-mood-face{color:var(--color-bg);background:var(--color-primary)}
-.after .hj-avatar{background:var(--color-avatar)}.after .hj-nav-item:first-child:before{display:none}.after .hj-nav-item:first-child:after{content:'';height:var(--stroke-accent);width:var(--space-3);background:var(--color-accent);margin-top:var(--space-1)}
+.after .hj-avatar{background:var(--color-avatar)}.after .hj-nav-item:first-child:before{display:none}.after .hj-nav-item:first-child:after{content:'';height:var(--stroke-accent);width:var(--space-3);background:var(--app-ink);margin-top:var(--space-1)}
+.after .hj-bottom{background:transparent;border-top:var(--space-0);padding-top:var(--space-4)}
+.after .hj-bottom:before{content:'';position:absolute;left:var(--space-0);right:var(--space-0);top:var(--space-0);height:var(--space-2);border-top:var(--stroke-accent) solid var(--app-ink);border-bottom:var(--stroke-border) solid var(--app-ink);pointer-events:none}
 .notes{max-width:832px;margin:var(--space-8) auto var(--space-0);padding-top:var(--space-6);border-top:var(--stroke-border) solid var(--color-review-line);display:flex;gap:var(--space-8);justify-content:center;flex-wrap:wrap}.note{flex:1;min-width:180px}.note strong{display:block;font-size:var(--size-meta);font-weight:500}.note p{margin:var(--space-1) var(--space-0) var(--space-0);color:var(--color-review-muted)}
-.swatches{display:flex;gap:var(--space-2);margin:var(--space-3) var(--space-0)}.swatch{height:var(--space-4);border-radius:var(--radius-none);background:var(--color-bg);width:var(--space-12)}.swatch:nth-child(2){background:var(--color-primary);width:var(--space-6)}.swatch:nth-child(3){background:var(--color-accent);width:var(--space-2)}
+.swatches{display:flex;gap:var(--space-2);margin:var(--space-3) var(--space-0)}.swatch{height:var(--space-4);border-radius:var(--radius-none);background:var(--color-bg);width:var(--space-12)}.swatch:nth-child(2){background:var(--color-avatar);width:var(--space-6)}.swatch:nth-child(3){background:var(--color-accent);width:var(--space-2)}
 .footnote{margin:var(--space-6) var(--space-0) var(--space-0);font-size:var(--size-nav);color:var(--color-review-muted);text-align:center}.footnote a{color:inherit;text-underline-offset:var(--space-1)}
 @media(max-width:720px){body{padding:var(--space-4)}.review-header{gap:var(--space-3)}.review-header h1{font-size:20px}.iteration{display:none}.switcher{display:flex;justify-content:center;margin-bottom:var(--space-4)}.switcher label{flex:1;padding:var(--space-2)}.screens{flex-wrap:wrap;gap:var(--space-8)}.hj-phone{border-radius:var(--radius-review);height:720px}.notes{gap:var(--space-4)}.note{min-width:100%}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -70,21 +74,21 @@
 </head>
 <body>
 <main class="review">
- <header class="review-header"><div><h1>Home · 素雅藏风试稿</h1><p>暖白留白，石绿为主，赭红只留一笔。</p></div><span class="iteration">Journey in Me · 方向试稿 01</span></header>
+ <header class="review-header"><div><h1>Home · 纸白墨线试稿</h1><p>纸白为底，墨黑檐线与窗框收边。</p></div><span class="iteration">Journey in Me · 方向试稿 02</span></header>
  <input class="mode" type="radio" name="mode" id="mode-after" checked>
  <input class="mode" type="radio" name="mode" id="mode-before">
  <input class="mode" type="radio" name="mode" id="mode-both">
- <div class="switcher" role="group" aria-label="切换首页设计对照"><label for="mode-after">素雅试稿</label><label for="mode-before">当前版本</label><label for="mode-both">并排对照</label></div>
+ <div class="switcher" role="group" aria-label="切换首页设计对照"><label for="mode-after">纸白墨线</label><label for="mode-before">原米黄版</label><label for="mode-both">前后对照</label></div>
  <div class="screens">
-  <section class="study before" aria-label="当前米黄版本首页"><div class="study-label"><strong>当前版本</strong><span>米黄底 · 描边卡片</span></div><div class="hj-phone" lang="en"><!-- HOME --></div></section>
-  <section class="study after" aria-label="素雅藏风试稿首页"><div class="study-label"><strong>素雅试稿</strong><span>暖白底 · 克制矿物色</span></div><div class="hj-phone" lang="en"><!-- HOME --></div></section>
+  <section class="study before" aria-label="当前米黄版本首页"><div class="study-label"><strong>原米黄版</strong><span>米黄底 · 描边卡片</span></div><div class="hj-phone" lang="en"><!-- HOME --></div></section>
+  <section class="study after" aria-label="纸白墨线试稿首页"><div class="study-label"><strong>纸白墨线</strong><span>纸质白底 · 檐线与窗框</span></div><div class="hj-phone" lang="en"><!-- HOME --></div></section>
  </div>
  <footer class="notes">
-  <div class="note"><strong>颜色收回到细节里</strong><div class="swatches" aria-label="暖白为底、石绿为主色、少量赭红点缀"><span class="swatch"></span><span class="swatch"></span><span class="swatch"></span></div><p>背景更轻。短横线与深色文字，回应藏式建筑的简洁轮廓。</p></div>
-  <div class="note"><strong>内容有轻重，容器更安静</strong><p>旅程数据使用浅石绿底；Reflection 与好友动态用留白、细线分组。减少大圆角和阴影。</p></div>
+  <div class="note"><strong>纸白与墨黑</strong><div class="swatches" aria-label="纸白底、暖灰辅助、墨黑线条"><span class="swatch"></span><span class="swatch"></span><span class="swatch"></span></div><p>偏中性的纸白，极轻的静态纸纹贯穿页面与底部导航。</p></div>
+  <div class="note"><strong>藏风落在线条结构</strong><p>旅程卡片用墨黑压檐与细窗框收边；底部两道横线呼应，保留宽松留白。</p></div>
   <div class="note"><strong>先判断一页的气质</strong><p>保留原有英文内容。此页用于视觉比较，页面内部操作为静态示意；底部内容可滚动查看。</p></div>
  </footer>
- <p class="footnote">建筑意象参考：<a href="https://rubinmuseum.org/projecthimalayanart/essays/potala-palace/" target="_blank" rel="noopener noreferrer">Rubin Museum · Potala Palace</a>。独立试稿，现有全流程 Demo 保持原样。</p>
+ <p class="footnote">本次视觉方向取自你描述的“白墙黑瓦、纸白底、墨黑线条”。独立首页试稿。</p>
 </main>
 </body>
 </html>

@@ -28,5 +28,5 @@ const license=fs.readFileSync(path.join(root,'Create-V1/dist/assets/lucide-LICEN
 const result=template.replaceAll('<!-- HOME -->',content).replace('<head>','<head>\n<!-- Inline Lucide icons\n'+license+'\n-->');
 if(result.includes('<!-- HOME -->')||result.includes('<script'))throw Error('Review must stay self-contained and static');
 fs.writeFileSync(path.join(__dirname,'home-quiet.html'),result);
-fs.writeFileSync('/private/tmp/business-mockup-1.html',result);
+fs.writeFileSync('/private/tmp/business-mockup-2.html',result);
 console.log('Wrote Home comparison with original copy and inline product icons.');
