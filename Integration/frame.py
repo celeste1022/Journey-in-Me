@@ -5,8 +5,8 @@ import re
 import json
 
 PATHS={
- 'Home':'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
- 'Practice':'<path d="M12 21V11M12 15C3 15 3 6 3 6s9-1 9 9ZM12 12c0-8 9-9 9-9s1 9-9 9Z"/>',
+ 'Home':'<path d="M3 10.5C6.5 9 9 6.5 12 3.5c3 3 5.5 5.5 9 7M5.5 12v8h4v-5.5h5V20h4v-8"/>',
+ 'Practice':'<path d="M5 7c-4 5-1 13 7 14M19 7c4 5 1 13-7 14M8 11c-2 3 .5 6 4 7 3.5-1 6-4 4-7"/><circle cx="12" cy="5" r="2"/>',
  'Create':'<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/>',
  'Share':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/>'
 }
@@ -15,7 +15,7 @@ ROUTES={'home':'Home','practice':'Practice','create':'Create','share':'Share','m
 def wrapper(module, prefix='../'):
     active=module if module in ['home','practice','create','share'] else ('share' if module=='my-friend' else 'home')
     nav=''.join(f'<a href="{prefix}{key}/'+('#/create' if key=='create' else '')+'"'+(' aria-current="page"' if active==key else '')+f'><svg viewBox="0 0 24 24" aria-hidden="true">{PATHS[label]}</svg><span>{label}</span></a>' for key,label in list(ROUTES.items())[:4])
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f6f2"><title>{ROUTES[module]} · Journey in Me</title><link rel="stylesheet" href="{prefix}journey-frame.css?v=20261118-immersive"></head><body>
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F3EBDD"><title>{ROUTES[module]} · Journey in Me</title><link rel="stylesheet" href="{prefix}journey-frame.css?v=20261118-immersive"></head><body>
 <main class="journey-phone" aria-label="Journey in Me mobile app">
 <div class="journey-status" aria-hidden="true"><span>9:41</span><span class="journey-status-icons"><svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4"/></svg><svg viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r=".5"/></svg><svg viewBox="0 0 28 24"><rect x="2" y="7" width="21" height="11" rx="2"/><path d="M25 10v5"/><path d="M5 10h15v5H5Z" fill="currentColor" stroke="none"/></svg></span></div>
 <iframe id="journey-content" class="journey-content" title="{ROUTES[module]}" allow="microphone" referrerpolicy="same-origin"></iframe>

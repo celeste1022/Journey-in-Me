@@ -5,6 +5,7 @@ import sys
 import html
 import re
 from frame import apply_frames
+from design_system import apply_design_system
 
 
 def assemble(main, personal, target):
@@ -82,6 +83,7 @@ location.replace(legacy?'create/'+location.search+hash:'home/'+location.search);
     (target/'assets-review.html').write_text('<meta http-equiv="refresh" content="0;url=create/assets-review.html">')
     (target/'.nojekyll').touch()
     apply_frames(target, main/'Integration')
+    apply_design_system(target, main/'Integration')
     # Publish the scoped MVP as its own app after the shared wrappers are applied.
     if (main/'MVP').is_dir():
         shutil.copytree(main/'MVP', target/'mvp')

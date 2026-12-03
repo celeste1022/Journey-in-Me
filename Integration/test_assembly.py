@@ -3,6 +3,8 @@ import sys
 import html
 import re
 import tempfile
+import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from assemble import assemble
 
@@ -35,5 +37,19 @@ with tempfile.TemporaryDirectory() as temp:
     assert "flow.goto('recovery')" in (out/'connect-device/app.mjs').read_text()
     assert "creativity:'../create/?from=my#/library'" in (out/'my/my.js').read_text()
     assert "journey-device" in (out/'my/my.js').read_text()
+    # Theme content and phone chrome independently; My's content rules must
+    # never pad the outer phone. The opaque Home needs an inline stylesheet.
+    assert 'Quiet Sand 1.0' in inner
+    for module in ['home','practice','share','my','my-friend','connect-device']:
+        assert 'quiet-sand.css' in (out/module/'index.html').read_text(),module
+        assert 'quiet-sand.css' in (out/module/'content.html').read_text(),module
+        assert 'data-journey-module=' not in (out/module/'index.html').read_text(),module
+    assert 'quiet-sand.css' not in (out/'create/content.html').read_text()
+    scenes=json.loads((personal/'Practice/screens.js').read_text().removeprefix('const SCREENS=').rstrip(';\n'))
+    for key,scene in scenes.items():
+        root=ET.fromstring((out/'practice'/scene['file']).read_text())
+        text_nodes=root.findall('.//{http://www.w3.org/1999/xhtml}div')
+        assert [n.text or '' for n in text_nodes]==[n['text'] for n in scene['nodes'] if n['kind']=='text'],key
+        assert root.get('viewBox')==f'{scene["x"]} {scene["y"]} {scene["w"]} {scene["h"]}',key
 assert (main/'Create-V1/dist/index.html').read_bytes()==original
 print('Integration: all 7 modules, legacy URLs, device handoff and original assets verified')

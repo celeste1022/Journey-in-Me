@@ -9,7 +9,8 @@
   }
   function install(win) {
     let doc;
-    try { doc = win.document; if (doc.documentElement.dataset.journeyNavigation) return; } catch { return; }
+    try { doc = win.document; if (doc.documentElement?.dataset.journeyNavigation) return; } catch { return; }
+    if(!doc.body){doc.addEventListener('DOMContentLoaded',()=>install(win),{once:true});return;}
     doc.documentElement.dataset.journeyNavigation = 'ready';
     const style=doc.createElement('style');
     style.textContent='.hj-nav-item{cursor:pointer}.hj-nav-item:focus-visible{outline:2px solid #34543d;outline-offset:4px}';
@@ -53,7 +54,7 @@
     doc.addEventListener('click',onClick,true);
     doc.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hj-nav-item')){e.preventDefault();e.target.click();}});
     let scheduled=false;
-    new win.MutationObserver(()=>{if(!scheduled){scheduled=true;win.queueMicrotask(()=>{scheduled=false;prepare();});}}).observe(doc.body,{childList:true,subtree:true});
+    new win.MutationObserver(()=>{if(!scheduled){scheduled=true;win.queueMicrotask(()=>{scheduled=false;prepare();});}}).observe(doc.body||doc.documentElement,{childList:true,subtree:true});
     prepare();
   }
   install(window);

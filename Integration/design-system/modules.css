@@ -1,0 +1,94 @@
+/* Module adapters for the approved Quiet Sand system. Source flows stay intact. */
+:root{--qs-display:ui-serif,"New York","FangSong","STFangsong","Songti SC",serif;--background:var(--qs-paper);--foreground:var(--qs-ink);--card-foreground:var(--qs-ink);--popover:var(--qs-surface);--popover-foreground:var(--qs-ink);--primary-foreground:var(--qs-surface);--secondary-foreground:var(--qs-ink);--muted-foreground:var(--qs-muted);--input:#9A9B88;--ring:var(--qs-green);--sage:var(--qs-soft);--dark:var(--qs-green)}
+body{background:var(--qs-paper)!important}body:has(>.journey-phone){background:#E8DFCF!important}.journey-status{color:var(--qs-ink)}.journey-nav a:before{pointer-events:none}.journey-nav a[aria-current=page]:after{content:none}
+button,a,[role=button]{touch-action:manipulation}button{color:inherit}svg.icon,svg.qs-icon{width:24px;height:24px;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),textarea,select{max-width:100%;box-sizing:border-box}input[type=checkbox],input[type=radio]{accent-color:var(--qs-green)}
+small,.small,.mininote,.footnote,.demoNote,.section-note,.footer-caption,.proximity,.screen-subtitle,.center-sub{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted)}
+.text-button,.textBtn,.textBtn:visited,.back,.link{font:500 .9375rem/1.4667 var(--qs-ui);color:var(--qs-green);min-height:48px;display:inline-flex;align-items:center}
+.icon-button,button.icon,.self,.expand,.edit,button[aria-label="Back"],button[aria-label="Back to My"]{min-width:44px;min-height:48px}
+.icon svg{width:24px;height:24px}.primary,.secondary,.secondary-button{white-space:normal;overflow-wrap:anywhere}.primary svg,.secondary svg{flex:none}
+.modal-backdrop,.scrim,#shade{background:rgb(54 58 50 / 28%)!important;backdrop-filter:none}
+.connection-dialog,dialog{background:var(--qs-surface);border:1px solid var(--qs-line);border-radius:16px;padding:24px;box-shadow:var(--qs-shadow)}
+.connection-dialog h2,dialog h2{font:500 1.25rem/1.4 var(--qs-ui)}.connection-dialog p,.connection-dialog li,dialog p{font:400 1.0625rem/1.5294 var(--qs-ui)}
+.switch{background:var(--qs-disabled)}.switch[aria-checked=true]{background:var(--qs-green)}
+
+/* Home has an opaque srcdoc: these rules are embedded inside it as well. */
+#home-journey-carousel,#home-journey-carousel .hj-phone{--hj-paper:var(--qs-paper);--hj-ink:var(--qs-ink);--hj-muted:var(--qs-muted);--hj-rule:var(--qs-line);--hj-soft:var(--qs-soft);background:var(--qs-paper);color:var(--qs-ink);font-family:var(--qs-ui)}
+#home-journey-carousel .hj-top{padding-left:24px;padding-right:24px}#home-journey-carousel .hj-profile,#home-journey-carousel .hj-speaker{min-height:48px;min-width:48px;color:var(--qs-green)}
+#home-journey-carousel .hj-welcome{padding:16px 24px 32px}#home-journey-carousel .hj-welcome h1{font:400 2rem/1.25 var(--qs-display);letter-spacing:normal}#home-journey-carousel .hj-welcome .hj-eyebrow{font:400 .8125rem/1.5385 var(--qs-ui);margin-bottom:8px}
+#home-journey-carousel .hj-section-title{font:500 1.25rem/1.4 var(--qs-ui)}
+#home-journey-carousel .hj-rail .hj-story:nth-child(n){padding:20px;border:1px solid var(--qs-line);border-radius:16px;background:var(--qs-surface);box-shadow:var(--qs-shadow)}
+#home-journey-carousel .hj-story-label,#home-journey-carousel .hj-story-note{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted)}
+#home-journey-carousel .hj-rail .hj-story-main{font:400 2rem/1.25 var(--qs-display);color:var(--qs-ink)}#home-journey-carousel .hj-rail .hj-course{font-size:1.5rem;line-height:1.3333}#home-journey-carousel .hj-story-main .hj-unit{font-size:1.25rem}
+#home-journey-carousel .hj-reflection-row,#home-journey-carousel .hj-mood{padding:20px;border:1px solid var(--qs-line);border-radius:16px;background:var(--qs-surface);box-shadow:var(--qs-shadow)}
+#home-journey-carousel .hj-reflection-copy strong,#home-journey-carousel .hj-mood-heading,#home-journey-carousel .hj-friends .hj-story-friends p{font:500 1.0625rem/1.4118 var(--qs-ui)}
+#home-journey-carousel .hj-reflection-copy p,#home-journey-carousel .hj-friends .hj-story-friends small{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted)}
+#home-journey-carousel .hj-mood-face,#home-journey-carousel .hj-friends .hj-avatar{background:var(--qs-soft);color:var(--qs-green)}#home-journey-carousel .hj-mood-face svg{stroke-width:1.55}
+
+/* Share: wishes, creator groups, community, invitations and detail forms. */
+html[data-journey-module=share] .screen{padding:16px 24px 32px!important}html[data-journey-module=share] h1{font:400 2rem/1.25 var(--qs-display);letter-spacing:normal}
+html[data-journey-module=share] h2{font:500 1.25rem/1.4 var(--qs-ui)}html[data-journey-module=share] .wishtext h3{font:500 1.0625rem/1.4118 var(--qs-ui)}
+html[data-journey-module=share] .wish,html[data-journey-module=share] .groupfront,html[data-journey-module=share] .event,html[data-journey-module=share] .community{padding:20px;border:1px solid var(--qs-line);border-radius:16px;background:var(--qs-surface);box-shadow:var(--qs-shadow)}
+html[data-journey-module=share] .wishtext p,html[data-journey-module=share] .wishtext time,html[data-journey-module=share] .visibility,html[data-journey-module=share] .groupfront .meta{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted)}
+html[data-journey-module=share] .list{gap:12px}html[data-journey-module=share] .section{margin-top:32px}html[data-journey-module=share] .sectionhead{gap:12px;flex-wrap:wrap}html[data-journey-module=share] .wishhead h2{white-space:normal}
+html[data-journey-module=share] .add,html[data-journey-module=share] .groupcreate{min-height:48px;border:1px solid var(--qs-green);border-radius:6px;background:var(--qs-surface);color:var(--qs-green);font:600 1.0625rem/1.4118 var(--qs-ui)}
+html[data-journey-module=share] .groupstack:before,html[data-journey-module=share] .groupstack:after{background:var(--qs-soft);border-color:var(--qs-line);border-radius:16px;box-shadow:none}
+html[data-journey-module=share] .audioOption{border:0;border-bottom:1px solid var(--qs-line);border-radius:0;background:transparent;box-shadow:none;min-height:48px}
+html[data-journey-module=share] .audioOption:has(input:checked){background:transparent;border-color:var(--qs-line)}html[data-journey-module=share] .audioOption strong{font:500 1.0625rem/1.4118 var(--qs-ui)}
+html[data-journey-module=share] .friendsFull{inset:0;background:var(--qs-paper);padding:24px;animation:qs-page 160ms ease-out}html[data-journey-module=share] .bio,html[data-journey-module=share] .event p{font-size:1.0625rem;line-height:1.5294}
+html[data-journey-module=share] .deleteWish{background:var(--qs-error)}html[data-journey-module=share] .visibility label{min-height:32px}
+
+/* My: menu, profile, settings, support, orders and collection. */
+html[data-journey-module=my] #app,html[data-journey-module=my] #page,html[data-journey-module=my] #drawer{background:var(--qs-paper);color:var(--qs-ink)}
+html[data-journey-module=my] #drawer{padding:88px 24px 32px;max-width:100%;overflow:auto}html[data-journey-module=my] #drawer .drawer-title{font:400 2rem/1.25 var(--qs-display);top:24px}
+html[data-journey-module=my] #page>header{padding:8px 24px;border-color:var(--qs-line);min-height:64px;height:auto;gap:12px;flex-shrink:0}html[data-journey-module=my] #page>header h1{font:400 1.75rem/1.2857 var(--qs-display)}
+html[data-journey-module=my] main{padding:16px 24px 32px}html[data-journey-module=my] main h2{font:400 1.5rem/1.3333 var(--qs-display)}html[data-journey-module=my] main h3{font:500 1.25rem/1.4 var(--qs-ui)}
+html[data-journey-module=my] .identity strong,html[data-journey-module=my] .profile-identity strong{font:500 1.25rem/1.4 var(--qs-ui)}html[data-journey-module=my] .identity small{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted)}
+html[data-journey-module=my] nav button,html[data-journey-module=my] .row{font:500 1.0625rem/1.4118 var(--qs-ui);min-height:56px;border-color:var(--qs-line)}html[data-journey-module=my] .row small{font:400 .8125rem/1.5385 var(--qs-ui)}
+html[data-journey-module=my] .stats strong,html[data-journey-module=my] .journey strong{font:400 1.5rem/1.3333 var(--qs-display)}html[data-journey-module=my] .order-product h3,html[data-journey-module=my] .order-product b{font:500 1.0625rem/1.4118 var(--qs-ui)}
+html[data-journey-module=my] .order-top-actions button{font:500 .9375rem/1.4667 var(--qs-ui);color:var(--qs-green);min-height:48px}html[data-journey-module=my] .danger{color:var(--qs-error)}
+html[data-journey-module=my] .tabs button{min-height:48px;font:500 .9375rem/1.4667 var(--qs-ui);color:var(--qs-green);border-color:var(--qs-line)}html[data-journey-module=my] .tabs .active{background:var(--qs-green);color:var(--qs-surface)}
+html[data-journey-module=my] label{font:500 1.0625rem/1.4118 var(--qs-ui)}html[data-journey-module=my] p{color:var(--qs-muted)}html[data-journey-module=my] #closeMenu{min-width:48px;min-height:48px;top:20px}
+
+/* My Friends: the map artwork keeps its colors, controls use semantic tokens. */
+html[data-journey-module=my-friend] .shell,html[data-journey-module=my-friend] .screen{background:var(--qs-paper);color:var(--qs-ink)}
+html[data-journey-module=my-friend] .intro{padding-left:24px;padding-right:24px}html[data-journey-module=my-friend] .intro h1{font:400 2rem/1.25 var(--qs-display)}
+html[data-journey-module=my-friend] h2,html[data-journey-module=my-friend] .sectionHead h2{font:500 1.25rem/1.4 var(--qs-ui)}html[data-journey-module=my-friend] p{font-size:1.0625rem;line-height:1.5294}
+html[data-journey-module=my-friend] .micro,html[data-journey-module=my-friend] .sheetSub,html[data-journey-module=my-friend] .message small,html[data-journey-module=my-friend] .roomNote{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted);letter-spacing:normal}
+html[data-journey-module=my-friend] .sheet{background:var(--qs-surface);padding:24px 0 calc(24px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;border:1px solid var(--qs-line)}
+html[data-journey-module=my-friend] .sheetHeader{padding:0 24px 12px}html[data-journey-module=my-friend] .sheetBody{padding:0 24px;overflow-x:hidden}html[data-journey-module=my-friend] .sheetBody label{font:500 1.0625rem/1.4118 var(--qs-ui)}
+html[data-journey-module=my-friend] .message,html[data-journey-module=my-friend] .practiceReminder{background:var(--qs-surface);border-color:var(--qs-line);border-radius:16px;padding:20px;box-shadow:var(--qs-shadow)}
+html[data-journey-module=my-friend] .message h3{font:500 1.0625rem/1.4118 var(--qs-ui)}html[data-journey-module=my-friend] .message .subject{font:400 1.5rem/1.3333 var(--qs-display);color:var(--qs-ink)}
+html[data-journey-module=my-friend] .message p{color:var(--qs-muted)}html[data-journey-module=my-friend] .memoryHeader{background:var(--qs-paper);backdrop-filter:none}
+html[data-journey-module=my-friend] .chip,html[data-journey-module=my-friend] .pill{min-height:48px;background:var(--qs-surface);border-color:var(--qs-line);color:var(--qs-green);font:500 .9375rem/1.4667 var(--qs-ui)}
+html[data-journey-module=my-friend] .chip.active{background:var(--qs-green);color:var(--qs-surface)}html[data-journey-module=my-friend] .roomHeading h1{font:400 1.75rem/1.2857 var(--qs-display)}html[data-journey-module=my-friend] .roomPaper{opacity:0}
+html[data-journey-module=my-friend] .roomSecondary{font:500 .9375rem/1.4667 var(--qs-ui);min-height:48px;color:var(--qs-green)}
+
+/* Device connection: titles, networks, password fields and recovery states. */
+html[data-journey-module=connect-device] .app-content{padding:16px 24px 24px}html[data-journey-module=connect-device] .app-footer{padding:16px 24px 24px}
+html[data-journey-module=connect-device] .app-content h1{font:400 1.75rem/1.2857 var(--qs-display);letter-spacing:normal}html[data-journey-module=connect-device] .app-content h2{font:500 1.25rem/1.4 var(--qs-ui)}
+html[data-journey-module=connect-device] .center-copy,html[data-journey-module=connect-device] .connection-dialog p{font:400 1.0625rem/1.5294 var(--qs-ui)}
+html[data-journey-module=connect-device] .network-list,html[data-journey-module=connect-device] .wifi-field,html[data-journey-module=connect-device] .notice{border-color:var(--qs-line);background:var(--qs-surface);border-radius:16px}
+html[data-journey-module=connect-device] .network-row{min-height:56px;font:500 1.0625rem/1.4118 var(--qs-ui);border-color:var(--qs-line)}html[data-journey-module=connect-device] .network-row.selected{background:var(--qs-soft)}
+html[data-journey-module=connect-device] .notice p{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted)}html[data-journey-module=connect-device] .connection-label{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-green)}
+
+/* Practice: responsive landing/editor plus the legacy screen coordinates. */
+html[data-journey-module=practice] #device,html[data-journey-module=practice] #scene{background:var(--qs-paper)}html[data-journey-module=practice] .replacement{background:var(--qs-paper)!important;color:var(--qs-ink);font-family:var(--qs-ui)}
+html[data-journey-module=practice] .calendar button{font-family:var(--qs-ui);color:var(--qs-ink)}html[data-journey-module=practice] .calendar .selected{outline-color:var(--qs-green)}html[data-journey-module=practice] .calendar .today{background:var(--qs-green)!important;color:var(--qs-surface)!important}
+html[data-journey-module=practice] .log span{font:500 1.0625rem/1.4118 var(--qs-ui)}html[data-journey-module=practice] .log small{font:400 .8125rem/1.5385 var(--qs-ui);white-space:normal}html[data-journey-module=practice] .log i{background:var(--qs-soft);color:var(--qs-green);flex:none}
+html[data-journey-module=practice] .overlay{background:var(--qs-paper)!important}html[data-journey-module=practice] .overlay h2{font:400 1.75rem/1.2857 var(--qs-display)}
+html[data-journey-module=practice] .library-card h2{font:400 1.375rem/1.4545 var(--qs-display);margin-top:8px}html[data-journey-module=practice] .library-card p{font:400 .8125rem/1.5385 var(--qs-ui)}
+.qs-practice-home .calendar header{gap:8px}.qs-practice-home .calendar header button{min-height:48px}.qs-practice-home .calendar header span{display:flex}.qs-practice-home .calendar header span button{min-width:40px}
+.qs-practice-home .days{gap:3px}.qs-practice-home .days button{min-width:0;padding:0}.qs-practice-home .daylog{max-height:none;overflow:visible}.qs-course-list{grid-template-columns:repeat(9,minmax(248px,1fr))}.qs-course-card{min-width:0}.qs-reflection textarea{min-height:180px}.qs-reflection-back{margin-top:8px}
+@media(max-width:350px){.qs-course-list{grid-template-columns:repeat(9,minmax(228px,1fr))}html[data-journey-module=share] .wish{padding:16px;gap:10px}html[data-journey-module=share] .wish .art{width:40px;height:52px}.qs-practice-home .calendar header{flex-wrap:wrap}}
+
+html[data-journey-module=share] .top .wordmark{font:400 2rem/1.25 var(--qs-display);letter-spacing:normal}
+html[data-journey-module=share] .screen>h1:not(.profilehero h1){font-size:1.75rem;line-height:1.2857}
+html[data-journey-module=practice] #scene button.action{position:absolute}
+
+html[data-journey-module=my-friend] .sheetBody h3{font:500 1.25rem/1.4 var(--qs-ui)}
+html[data-journey-module=my-friend] .friendWish{background:var(--qs-surface);border:1px solid var(--qs-line);border-radius:16px;padding:20px;box-shadow:none}
+html[data-journey-module=my-friend] .friendWish h3,html[data-journey-module=my-friend] .record h3{font:500 1.0625rem/1.4118 var(--qs-ui)}
+html[data-journey-module=my-friend] .friendWish p,html[data-journey-module=my-friend] .friendWish time{font:400 .8125rem/1.5385 var(--qs-ui);color:var(--qs-muted)}
+html[data-journey-module=my-friend] .painting .together{max-width:calc(100% - 32px);font-size:.9375rem;padding:12px 16px}
+html[data-journey-module=my-friend] .painting .expand{font-size:.9375rem;min-height:48px;width:auto;min-width:82px}
