@@ -3,6 +3,7 @@
   const frame=document.querySelector('#journey-content');
   const content=new URL('content.html',location.href);
   content.search=location.search;content.hash=location.hash;
+  content.searchParams.set('design','quiet-sand-20261203');
   // A My/Practice child is content inside the existing phone, never another phone.
   if(window!==window.top){location.replace(content.href);return;}
   const isCreate=/\/(?:practice\/)?create\/(?:index\.html)?$/.test(location.pathname);

@@ -4,6 +4,19 @@ import html
 import re
 from practice_surfaces import apply_practice_surfaces
 
+RELEASE = 'quiet-sand-20261203'
+
+
+def version_assets(content):
+    def replace(match):
+        url = match[2]
+        if url.startswith(('http:', 'https:', '//', 'data:', 'blob:')):
+            return match[0]
+        if not re.search(r'\.(?:css|m?js)(?:\?|$)', url):
+            return match[0]
+        return match[1]+url+('&' if '?' in url else '?')+'design='+RELEASE+match[3]
+    return re.sub(r'''(<(?:script|link)\b[^>]*?\b(?:src|href)=["'])([^"']+)(["'])''', replace, content)
+
 
 def apply_design_system(target, integration):
     target, integration = Path(target), Path(integration)
@@ -13,6 +26,7 @@ def apply_design_system(target, integration):
     for page in target.rglob('*.html'):
         # Create already has the approved implementation, including its overrides.
         if page.relative_to(target).parts[0] == 'create' or 'practice/create' in page.relative_to(target).as_posix():
+            page.write_text(version_assets(page.read_text()))
             continue
         content = page.read_text()
         # Home's isolated document only permits inline assets.
@@ -33,7 +47,7 @@ def apply_design_system(target, integration):
         module = page.relative_to(target).parts[0]
         if module in ['my', 'my-friend', 'share', 'practice', 'connect-device'] and 'data-journey-module=' not in content and 'class="journey-phone"' not in content:
             content = content.replace('<html', '<html data-journey-module="'+module+'"', 1)
-        page.write_text(content)
+        page.write_text(version_assets(content))
     # Preserve all existing reflection persistence, voice handoff and save behavior.
     app = target/'practice/app.js'
     code = app.read_text()

@@ -124,3 +124,5 @@ def apply_practice_surfaces(practice):
     scenes = json.loads(text.removeprefix('const SCREENS=').rstrip(';\n'))
     for scene in scenes.values():
         (practice/scene['file']).write_text(render_scene(scene))
+        scene['file'] += '?design=quiet-sand-20261203'
+    (practice/'screens.js').write_text('const SCREENS='+json.dumps(scenes,ensure_ascii=False)+';')
