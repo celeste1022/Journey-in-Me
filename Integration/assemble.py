@@ -93,6 +93,9 @@ location.replace(legacy?'create/'+location.search+hash:'home/'+location.search);
         destination=target/'design-review/home-quiet/index.html'
         destination.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(review,destination)
+    illustrations=main/'Integration/previews/create-illustrations'
+    if illustrations.is_dir():
+        shutil.copytree(illustrations,target/'design-review/create-illustrations')
 
 if __name__=='__main__':
     assemble(*sys.argv[1:])
