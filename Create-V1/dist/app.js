@@ -2,9 +2,11 @@ import {themes,templates,albumTemplates,artNames,sounds,collections,seedCards,se
 import {SoundPlayer} from './audio.js';
 import {cardErrors,cardFieldLabels} from './card-validation.js?v=20261118-sound-any';
 import {motionIntent,beforeRender,afterRender,animateDialog,installMotion} from './motion.js?v=20261204-paper-edge-04';
+import {memorySlipIndex,memorySlipMarkup,copyMemorySlip,animateMemorySlip,installMemorySlipInput} from './memory-slips.js?v=20261204-slips-02';
 import {giftPreviewMarkup,mountGiftPreview} from './gift-preview.js?v=20261118-back-to-create';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const KEY='journey-create-demo-v1';
+const memorySlipsEnabled=new URLSearchParams(location.search).get('memory')==='slips';
 const clone=o=>structuredClone(o), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const db=read()||{cards:clone(seedCards),albums:clone(seedAlbums),drafts:[],giftDrafts:[],wishlist:[],snapshots:{}};
@@ -235,7 +237,7 @@ case 'create':html=shell(`
  ].map(([action,illustration,title])=>`<button class="creation-entry" data-action="${action}"><span class="entry-mark">${createIllustration(illustration)}</span><h2>${title}</h2>${icon('chevron-right')}</button>`).join('')}</section>
  <nav class="creation-links" aria-label="Your creations and community"><button data-go="library">${createIllustration('my-creativity')}<span>My Creativity</span>${icon('chevron-right')}</button><button data-go="explore">${createIllustration('explore')}<span>Explore</span>${icon('chevron-right')}</button></nav>
 `,{title:'Create',back:false,navigation:'create',className:'create-overview'});break;
-case 'memory':html=shell(memoryChoices(memoryThemes(),'memory-theme')+memoryTile('Create a custom theme','custom-theme',{},'pencil',true),{className:'memory-page',title:'What would you like to remember?',subtitle:'Start with what made this moment meaningful.'});break;
+case 'memory':html=memorySlipsEnabled?shell(memorySlipMarkup(memoryThemes(),ui.memorySlip,icon,esc),{className:'memory-slips-page',topAction:'<span class="memory-slip-page-label">Memory</span>',footer:primary('Explore this memory','memory-slip-follow')+textButton('Choose a theme','memory-slip-browse')}):shell(memoryChoices(memoryThemes(),'memory-theme')+memoryTile('Create a custom theme','custom-theme',{},'pencil',true),{className:'memory-page',title:'What would you like to remember?',subtitle:'Start with what made this moment meaningful.'});break;
 case 'subtheme':{const theme=selectedMemoryTheme();html=shell(memoryChoices(memorySubthemes(theme),'memory-subtheme',ui.theme)+memoryTile('Create a custom moment','custom-subtheme',{},'pencil',true),{className:'memory-page memory-subtopics',title:theme.title,subtitle:theme.description||'What would you like to keep?'});break;}
 case 'template':html=templateView();break;
 case 'editor':html=editorView();break;
@@ -342,6 +344,14 @@ case 'create':go('create');break;
 case 'card-view-creativity':ui.libraryType='card';ui.libraryStatus='completed';ui.collectionPicking=false;go('library');break;
 case 'card-create-new':go('create',{remember:false});break;
 case 'memory':go('memory');break;
+case 'memory-slip-prev':case 'memory-slip-next':{
+ const previous=copyMemorySlip(app),direction=name==='memory-slip-next'?1:-1;
+ ui.memorySlip=memorySlipIndex((Number(ui.memorySlip)||0)+direction,memoryThemes().length);render();animateMemorySlip(app,previous,direction);break;
+}
+case 'memory-slip-follow':ui.theme=memorySlipIndex(ui.memorySlip,memoryThemes().length);go('subtheme');break;
+case 'memory-slip-browse':openModal('Choose a theme','<div class="menu-list">'+memoryThemes().map((theme,index)=>row(theme.title,theme.description||'','memory-slip-theme',{index})).join('')+'</div>',textButton('Create a custom theme','memory-slip-custom'));break;
+case 'memory-slip-theme':{const previous=copyMemorySlip(app);ui.memorySlip=memorySlipIndex(d.index,memoryThemes().length);closeModal();render();animateMemorySlip(app,previous,1);break;}
+case 'memory-slip-custom':closeModal();return action('custom-theme');
 case 'memory-theme':ui.theme=+d.index;go('subtheme');break;
 case 'memory-subtheme':beginCard('memory',selectedMemoryTheme().title,d.value);break;
 case 'new-simple':beginCard('simple');break;
@@ -501,6 +511,7 @@ let dragId;app.addEventListener('dragstart',e=>{dragId=e.target.closest('[data-d
 let touchStart;app.addEventListener('touchstart',e=>{touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY,el:e.target.closest('[data-swipe],.sound-tray')}});app.addEventListener('touchend',e=>{if(!touchStart?.el)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;if(touchStart.el.dataset.swipe&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){motionIntent(touchStart.el.dataset.swipe==='template'?'next-template':'speaker-next');action(touchStart.el.dataset.swipe==='template'?(dx<0?'next-template':'prev-template'):(dx<0?'speaker-next':'speaker-prev'));}else if(touchStart.el.classList.contains('sound-tray')&&Math.abs(dy)>45){motionIntent('expand-sound');ui.soundExpanded=dy<0;render()}touchStart=null});
 window.addEventListener('hashchange',()=>{const next=location.hash.slice(2).split('?')[0]||'home';if(route!==next){player.pause();motionIntent('browser-navigation',true);route=next;render()}});window.addEventListener('pagehide',()=>{giftCinema?.destroy();player.pause();stopRecordingTracks()});
 if(['detail','album-detail'].includes(route)){const c=currentItem(),s=c.type==='album'&&c.intro&&typeof c.intro==='object'?c.intro:c;player.configure({voice:s.recording,background:!!s.sound||c.type==='album',voiceVolume:s.voiceVolume,soundVolume:s.soundVolume});}
+if(memorySlipsEnabled)installMemorySlipInput(app);
 installMotion(app);
 $('#status-icons').innerHTML=icon('signal')+icon('wifi')+icon('battery-full');render();
 const modelContext=document.modelContext;if(modelContext?.registerTool){const abort=new AbortController();const result=()=>({page:route,card:{name:card.name,photo:!!card.photo,recording:!!card.recording,sound:card.sound,mixed:card.mixed},creations:db.cards.length,albums:db.albums.length});for(const tool of [{name:'read_create_demo_state',title:'Read Create demo state',description:'Read the current visible demo route and creation progress. Does not modify anything.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:()=>result()},{name:'navigate_create_demo',title:'Open a Create section',description:'Navigate to an existing Create demo section. This does not create or publish a work.',inputSchema:{type:'object',properties:{section:{type:'string',enum:['home','create','memory','library','explore']}},required:['section'],additionalProperties:false},annotations:{readOnlyHint:false},execute:async input=>{if(!input||!['home','create','memory','library','explore'].includes(input.section))throw new Error('Unknown section');go(input.section);await new Promise(requestAnimationFrame);return result()}}])Promise.resolve(modelContext.registerTool(tool,{signal:abort.signal})).catch(()=>{});window.addEventListener('pagehide',()=>abort.abort(),{once:true})}

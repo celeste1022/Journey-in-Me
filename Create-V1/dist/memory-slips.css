@@ -1,0 +1,55 @@
+/* An opt-in interaction study: ?memory=slips. */
+.memory-slips-page{
+ --slip-paper:#FBF6ED;--slip-paper-back:#E9DFCE;--slip-paper-mid:#F2E9DA;
+ --slip-ink:#363A32;--slip-muted:#8A8072;--slip-line:#D9CDBB;--slip-mark:#8E806B;
+ --slip-radius:12px;--slip-shadow:0 16px 36px #66503914,0 2px 5px #6650390A;
+ padding:16px 24px 20px;display:flex;flex-direction:column;align-items:stretch;
+}
+.memory-slips-page .topbar{margin:0 -12px 12px;height:44px;flex-shrink:0}
+.memory-slip-page-label{font:400 17px/24px Georgia,'Times New Roman',serif;color:var(--slip-muted);padding-right:12px}
+.memory-slip-lead{font:400 19px/28px Georgia,'Times New Roman',serif;text-align:center;color:var(--slip-muted);margin:4px 0 24px}
+.memory-slip-stack{position:relative;isolation:isolate;width:calc(100% - 24px);max-width:312px;height:340px;flex-shrink:0;align-self:center;touch-action:pan-y;user-select:none;margin:0 0 24px}
+.memory-slip-sheet{position:absolute;box-sizing:border-box;border:1px solid var(--slip-line);border-radius:var(--slip-radius)}
+.memory-slip-back{pointer-events:none;box-shadow:0 2px 4px #66503908}
+.memory-slip-back-far{inset:16px 16px -16px;background:var(--slip-paper-back);transform:rotate(3deg);z-index:0}
+.memory-slip-back-near{inset:8px 8px -8px;background:var(--slip-paper-mid);transform:rotate(-3deg);z-index:1}
+.memory-slip-front{inset:0;z-index:2;padding:24px;display:flex;flex-direction:column;align-items:center;background:var(--slip-paper);box-shadow:var(--slip-shadow);text-align:center;transform-origin:50% 85%;will-change:transform,opacity}
+.memory-slip-front.memory-slip-leaving{z-index:3;pointer-events:none}
+.memory-slip-theme{font:400 10px/16px var(--qs-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--slip-muted);margin:0}
+.memory-slip-mark{width:128px;height:120px;margin:auto 0;stroke:var(--slip-mark);stroke-width:1.15;opacity:.78;flex-shrink:1;min-height:56px}
+.memory-slip-mark .slip-mark-faint{stroke:var(--slip-line);stroke-width:.8}
+#app .memory-slips-page .memory-slip-question{font:400 26px/1.25 Georgia,'Times New Roman',serif;letter-spacing:-.02em;color:var(--slip-ink);margin:12px 0 16px;max-width:252px;overflow-wrap:normal}
+.memory-slip-question:focus{outline:none}
+.memory-slip-end{display:block;width:20px;height:1px;background:var(--slip-line);flex-shrink:0;margin-top:auto}
+.memory-slip-controls{width:calc(100% - 24px);max-width:312px;align-self:center;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:4px}
+.memory-slip-control{width:44px;height:44px;display:grid;place-items:center;color:var(--slip-ink);border:0;border-radius:50%}
+.memory-slip-control svg{width:18px;height:18px;stroke-width:1.25}
+.memory-slip-control:hover{background:#D9CDBB26}
+.memory-slip-count{font:400 11px/20px var(--qs-ui);font-variant-numeric:tabular-nums;letter-spacing:.08em;color:var(--slip-muted)}
+.memory-slip-count span{margin:0 8px;color:var(--slip-line)}
+.memory-slip-hint{font:400 11px/18px var(--qs-ui);text-align:center;color:var(--slip-muted);margin:4px 0 0}
+.memory-slip-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#app .view:has(.memory-slips-page)>.sticky-actions{padding:12px 24px 8px;border:0;gap:4px}
+#app .view:has(.memory-slips-page)>.sticky-actions .primary{background:#363A32;border-color:#363A32;border-radius:6px;font:500 15px/22px var(--qs-ui);min-height:48px;color:#FBF6ED}
+#app .view:has(.memory-slips-page)>.sticky-actions .text-button{color:#777064;font:400 13px/20px var(--qs-ui);min-height:44px;text-decoration-color:#C7BAA6}
+@media(max-height:700px){
+ .memory-slips-page .topbar{margin-bottom:12px}
+ .memory-slip-lead{margin:0 0 16px;font-size:17px;line-height:24px}
+ .memory-slip-stack{height:288px;margin-bottom:20px}
+ .memory-slip-front{padding:20px 24px}
+ .memory-slip-mark{width:112px;height:92px}
+ #app .memory-slips-page .memory-slip-question{font-size:24px;line-height:1.25;margin-top:8px;margin-bottom:16px}
+}
+@media(max-height:560px){
+ .memory-slip-lead{display:none}
+ .memory-slip-stack{height:252px}
+ .memory-slip-mark{height:72px;width:96px}
+ .memory-slip-hint{display:none}
+}
+@media(max-width:350px){
+ .memory-slips-page{padding-left:20px;padding-right:20px}
+ .memory-slip-stack,.memory-slip-controls{width:calc(100% - 16px)}
+ .memory-slip-front{padding-left:20px;padding-right:20px}
+ #app .memory-slips-page .memory-slip-question{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){.memory-slip-front{will-change:auto}}
