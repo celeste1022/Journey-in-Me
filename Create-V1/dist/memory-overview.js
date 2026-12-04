@@ -8,13 +8,13 @@ const cues=[
 ];
 export const memoryIllustrations=['moment','feeling','spark','connection','milestone','future'];
 export const memoryMotionModes=['drop','spring','drift'];
-export function memorySlipMarkup(themes,escape,{illustrated=false}={}){
+export function memorySlipMarkup(themes,escape,{illustrated=false,illustrationVersion='v1'}={}){
  return `<header class="memory-slip-heading"><h1>Memory</h1></header>
  <div class="memory-slip-overview" aria-label="Choose a memory direction">${themes.map((theme,index)=>{
   const cue=cues[index]||{lines:['What would','you like to keep?'],paths:cues[0].paths};
   return `<button type="button" class="memory-slip-option" data-action="memory-theme" data-index="${index}">
    <span class="memory-slip-theme">${escape(theme.title)}</span>
-   ${illustrated&&memoryIllustrations[index]?`<img class="memory-slip-mark memory-slip-illustration" src="${new URL(`assets/memory-illustrations/${memoryIllustrations[index]}-v1.png`,import.meta.url).href}" alt="" width="52" height="52" decoding="async">`:`<svg class="memory-slip-mark" viewBox="0 0 132 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cue.paths}</svg>`}
+   ${illustrated&&memoryIllustrations[index]?`<img class="memory-slip-mark memory-slip-illustration" src="${new URL(`assets/memory-illustrations/${memoryIllustrations[index]}-${illustrationVersion==='v2'?'v2':'v1'}.png`,import.meta.url).href}" alt="" width="52" height="52" decoding="async">`:`<svg class="memory-slip-mark" viewBox="0 0 132 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cue.paths}</svg>`}
    <span class="memory-slip-prompt">${cue.lines.map(escape).join('<br>')}</span>
   </button>`;
  }).join('')}</div>
