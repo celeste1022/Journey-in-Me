@@ -38,6 +38,15 @@ function snapshot(element){
  const scrolls=originals.map((node,index)=>({index,top:node.scrollTop,left:node.scrollLeft})).filter(s=>s.top||s.left);
  return {element:copy,restoreScroll:()=>scrolls.forEach(s=>{copies[s.index].scrollTop=s.top;copies[s.index].scrollLeft=s.left})};
 }
+function contentOnly(card){
+ // The moving paper owns its edge. Keep border widths for content alignment,
+ // but prevent the fixed-size content copy from painting a second card frame.
+ for(const [property,value] of Object.entries({
+  'border-color':'transparent','background-color':'transparent',
+  'background-image':'none','box-shadow':'none','outline':'none'
+ }))card.element.style.setProperty(property,value,'important');
+ return card;
+}
 function bounds(element,root){
  const rect=element.getBoundingClientRect(),parent=root.getBoundingClientRect();
  const left=Math.max(0,rect.left-parent.left),top=Math.max(0,rect.top-parent.top);
@@ -95,7 +104,7 @@ export function playPaperTransition(root,view,transition){
  const pageStyle=getComputedStyle(root.querySelector('.content')||root);
  const paper=pageStyle.backgroundColor;
  const targetStyle=target?getComputedStyle(target):null;
- const cardPaper=closing&&target?.classList.contains('creation-entry')?targetStyle.backgroundColor:'var(--card, #FBF6ED)';
+ const cardPaper=closing?(target.classList.contains('creation-entry')?targetStyle.backgroundColor:paper):'var(--card, #FBF6ED)';
  const stage=layer(root,'paper-motion-stage');
  const ghost=layer(root,'paper-motion-ghost');
  const old=transition.page.element;
@@ -132,9 +141,19 @@ export function playPaperTransition(root,view,transition){
    const content=view.querySelector('.content');if(content)content.scrollTop=transition.scrollTop||0;
    const destination=bounds(target,root);
    if(!destination){cleanup(true);return}
-   const targetCard=snapshot(target);ghost.append(targetCard.element);targetCard.restoreScroll();
+   const targetCard=contentOnly(snapshot(target));ghost.append(targetCard.element);targetCard.restoreScroll();
    Object.assign(ghost.style,{left:destination.left+'px',top:destination.top+'px',width:destination.width+'px',height:destination.height+'px'});
-   animate(stage,[{clipPath:full,backgroundColor:paper},{clipPath:clipping(destination),backgroundColor:cardPaper}]);
+   const borderWidth=targetStyle.borderTopWidth;
+   Object.assign(stage.style,{right:'auto',bottom:'auto',width:'100%',height:'100%',boxSizing:'border-box',borderStyle:'solid',borderWidth});
+   // Resize the paper itself, including its border and corner radius. A clip
+   // mask plus a framed destination copy made those edges move independently.
+   animate(stage,[
+    {left:'0px',top:'0px',width:'100%',height:'100%',borderRadius:'0px',backgroundColor:paper,borderColor:'transparent',boxShadow:'none'},
+    {left:destination.left+'px',top:destination.top+'px',width:destination.width+'px',height:destination.height+'px',borderRadius:targetStyle.borderRadius,backgroundColor:cardPaper,borderColor:targetStyle.borderTopColor,boxShadow:targetStyle.boxShadow}
+   ]);
+   // The old page fades in place while the enclosing paper changes bounds.
+   Object.assign(old.style,{left:'-'+borderWidth,top:'-'+borderWidth});
+   animate(old,[{transform:'translate(0px,0px)'},{transform:`translate(${-destination.left}px,${-destination.top}px)`}]);
    animate(old,[{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'});
    animate(view,[{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
    animate(ghost,[{opacity:0,offset:0},{opacity:0,offset:.38},{opacity:1,offset:.85},{opacity:1,offset:1}]);

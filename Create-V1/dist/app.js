@@ -1,7 +1,7 @@
 import {themes,templates,albumTemplates,artNames,sounds,collections,seedCards,seedAlbums,today,uid,newCard,newAlbum} from './data.js?v=20261118-album-design';
 import {SoundPlayer} from './audio.js';
 import {cardErrors,cardFieldLabels} from './card-validation.js?v=20261118-sound-any';
-import {motionIntent,beforeRender,afterRender,animateDialog,installMotion} from './motion.js?v=20261204-paper-expand-03';
+import {motionIntent,beforeRender,afterRender,animateDialog,installMotion} from './motion.js?v=20261204-paper-edge-04';
 import {giftPreviewMarkup,mountGiftPreview} from './gift-preview.js?v=20261118-back-to-create';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const KEY='journey-create-demo-v1';

@@ -1,5 +1,5 @@
 // Motion follows an action: navigation, selection, or a changed surface.
-import {paperIntent,capturePaperTransition,playPaperTransition,cancelPaperTransition} from './paper-transition.js?v=20261204-paper-expand-03';
+import {paperIntent,capturePaperTransition,playPaperTransition,cancelPaperTransition} from './paper-transition.js?v=20261204-paper-edge-04';
 export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease='cubic-bezier(.22,.68,0,1)';
 let lastRoute='',lastAction='',direction=1,positions=new Map();
