@@ -33,6 +33,7 @@ function rememberUI(){try{sessionStorage.setItem(KEY+'-view',JSON.stringify(ui))
 let trail=[],route=(location.hash.slice(2).split('?')[0]||'home'),toastTimer,recordTimer,recorder,recordStream,chunks=[],recStarted=0,activeGeneration=null;
 const player=new SoundPlayer(updatePlayer);
 const icon=n=>`<i data-lucide="${n}" aria-hidden="true"></i>`;
+const createIllustration=name=>`<img class="entry-illustration" src="assets/create-illustrations/${name}-v1.png" alt="" width="76" height="76" decoding="async">`;
 const icons=()=>window.lucide?.createIcons({attrs:{'aria-hidden':'true'}});
 const attr=o=>Object.entries(o||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ');
 const ib=(i,label,action,data={})=>`<button type="button" class="icon-button" aria-label="${esc(label)}" data-action="${action}" ${attr(data)}>${icon(i)}</button>`;
@@ -223,7 +224,17 @@ document.head.append(memoryStyle);
 
 function render(){const motionBefore=beforeRender(app,route);giftCinema?.destroy();giftCinema=null;let html;switch(route){
 case 'home':html=`<div class="view"><div class="content home-screen"><h1 class="brand">Journey in Me</h1><section class="practice-count"><p>You’ve practiced for</p><strong>356</strong><span>days.</span></section><button class="home-link" data-go="reflection">Reflection ${icon('chevron-right')}</button><button class="home-link" data-go="friends">Friends ${icon('chevron-right')}</button></div>${nav('home')}</div>`;break;
-case 'create':html=shell(`<section class="create-featured" aria-label="Memory and Gift">${[['memory','bookmark','Memory','A moment worth keeping.'],['gift','gift','Gift','Something made for someone.']].map(([action,i,t,d])=>`<button class="creation-entry" data-action="${action}"><span class="entry-mark">${icon(i)}</span><span class="entry-copy"><h2>${t}</h2><p>${d}</p></span>${icon('chevron-right')}</button>`).join('')}</section><section class="create-basics" aria-label="Start with a format">${[['new-simple','square-pen','A Simple Card'],['new-album','layers','An Album']].map(([action,i,t])=>`<button class="creation-entry" data-action="${action}"><span class="entry-mark">${icon(i)}</span><h2>${t}</h2>${icon('chevron-right')}</button>`).join('')}</section><nav class="creation-links" aria-label="Your creations and community"><button data-go="library">${icon('folder-heart')}<span>My Creativity</span>${icon('chevron-right')}</button><button data-go="explore">${icon('compass')}<span>Explore</span>${icon('chevron-right')}</button></nav>`,{title:'Create',back:false,navigation:'create',className:'create-overview'});break;
+case 'create':html=shell(`
+ <section class="create-featured" aria-label="Memory and Gift">${[
+  ['memory','memory','Memory','A moment worth keeping.'],
+  ['gift','gift','Gift','Something made for someone.']
+ ].map(([action,illustration,title,description])=>`<button class="creation-entry" data-action="${action}"><span class="entry-mark">${createIllustration(illustration)}</span><span class="entry-copy"><h2>${title}</h2><p>${description}</p></span>${icon('chevron-right')}</button>`).join('')}</section>
+ <section class="create-basics" aria-label="Start with a format">${[
+  ['new-simple','simple-card','A Simple Card'],
+  ['new-album','album','An Album']
+ ].map(([action,illustration,title])=>`<button class="creation-entry" data-action="${action}"><span class="entry-mark">${createIllustration(illustration)}</span><h2>${title}</h2>${icon('chevron-right')}</button>`).join('')}</section>
+ <nav class="creation-links" aria-label="Your creations and community"><button data-go="library">${createIllustration('my-creativity')}<span>My Creativity</span>${icon('chevron-right')}</button><button data-go="explore">${createIllustration('explore')}<span>Explore</span>${icon('chevron-right')}</button></nav>
+`,{title:'Create',back:false,navigation:'create',className:'create-overview'});break;
 case 'memory':html=shell(memoryChoices(memoryThemes(),'memory-theme')+memoryTile('Create a custom theme','custom-theme',{},'pencil',true),{className:'memory-page',title:'What would you like to remember?',subtitle:'Start with what made this moment meaningful.'});break;
 case 'subtheme':{const theme=selectedMemoryTheme();html=shell(memoryChoices(memorySubthemes(theme),'memory-subtheme',ui.theme)+memoryTile('Create a custom moment','custom-subtheme',{},'pencil',true),{className:'memory-page memory-subtopics',title:theme.title,subtitle:theme.description||'What would you like to keep?'});break;}
 case 'template':html=templateView();break;
