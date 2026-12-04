@@ -11,3 +11,20 @@
 .card-field-error{color:#964239;font-size:13px;line-height:1.5;margin:8px 0 0}
 .card-validation-summary{color:#964239;font-size:13px;line-height:1.5;margin:0 0 12px;text-wrap:pretty}
 .card-field-error[hidden],.card-validation-summary[hidden]{display:none}
+
+/* Card-to-page paper expansion. The snapshots are inert and removed on finish. */
+#app{position:relative;isolation:isolate}
+.paper-motion-stage,.paper-motion-ghost{position:absolute;pointer-events:none;overflow:hidden;user-select:none}
+.paper-motion-stage{inset:0;z-index:30;background:var(--paper,#F3EBDD)}
+.paper-motion-ghost{z-index:32;border-radius:14px}
+.paper-motion-running{overflow:hidden}
+#app[data-route="create"] .create-overview .creation-entry:active,
+#app[data-route="create"] .create-overview .creation-entry.key-pressed,
+#app[data-route="create"] .create-overview .creation-links button:active,
+#app[data-route="create"] .create-overview .creation-links button.key-pressed{transform:translateY(1px) scale(.99);opacity:1}
+@media(prefers-reduced-motion:reduce){
+ #app[data-route="create"] .create-overview .creation-entry:active,
+ #app[data-route="create"] .create-overview .creation-entry.key-pressed,
+ #app[data-route="create"] .create-overview .creation-links button:active,
+ #app[data-route="create"] .create-overview .creation-links button.key-pressed{transform:none}
+}
