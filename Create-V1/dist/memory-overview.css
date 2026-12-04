@@ -41,3 +41,34 @@
  .memory-slip-theme{font-size:19px;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.memory-slip-option{transition:none}}
+
+/* Unequal paper slips form a compact collage; the logical button order stays
+   row by row. Extra personal themes retain the flowing grid below it. */
+.memory-slip-overview.is-collage{position:relative;display:block;height:clamp(468px,69vh,526px);flex-shrink:0;padding:0;margin:2px 0 8px;isolation:isolate;clip-path:inset(-8px -16px -20px)}
+.is-collage .memory-slip-option{--slip-offset:0px;position:absolute;left:var(--slip-x);top:var(--slip-y);width:var(--slip-w);height:var(--slip-h);min-height:0;padding:14px;border-radius:4px;background:#FBF6ED;box-shadow:0 1px 1px #6A513C12,0 5px 10px #6A513C0D,0 16px 25px -15px #6A513C24;transform-origin:50% 60%;overflow:hidden;z-index:1}
+.is-collage .memory-slip-option:nth-child(1){--slip-x:0%;--slip-y:0%;--slip-w:55.5%;--slip-h:34.5%;--slip-rotation:-2.2deg;background:#FCF7EF;z-index:2}
+.is-collage .memory-slip-option:nth-child(2){--slip-x:55%;--slip-y:5%;--slip-w:45%;--slip-h:27%;--slip-rotation:2.3deg;background:#F8F0E3}
+.is-collage .memory-slip-option:nth-child(3){--slip-x:0%;--slip-y:37%;--slip-w:55.5%;--slip-h:27.5%;--slip-rotation:1.2deg;background:#F9F4E9}
+.is-collage .memory-slip-option:nth-child(4){--slip-x:55%;--slip-y:34%;--slip-w:45%;--slip-h:35.5%;--slip-rotation:-2.1deg;z-index:2}
+.is-collage .memory-slip-option:nth-child(5){--slip-x:0%;--slip-y:67%;--slip-w:55.5%;--slip-h:30%;--slip-rotation:-1.3deg;background:#F8F0E3}
+.is-collage .memory-slip-option:nth-child(6){--slip-x:55%;--slip-y:72%;--slip-w:45%;--slip-h:28%;--slip-rotation:2.5deg;background:#FCF7EF}
+.is-collage .memory-slip-option:before{content:'';position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(0deg,#DACBB219,transparent);pointer-events:none}
+.is-collage .memory-slip-option:hover{z-index:3;box-shadow:0 1px 1px #6A513C12,0 7px 15px #6A513C12,0 18px 28px -15px #6A513C30}
+.is-collage .memory-slip-theme{font-size:22px;line-height:1.1;min-height:0;letter-spacing:-.025em;position:relative;z-index:1}
+.is-collage .memory-slip-mark{position:absolute;right:12px;bottom:14px;width:58px;height:58px;margin:0}
+.is-collage .memory-slip-prompt{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 86px);font-size:11.5px;line-height:15px;margin:0;z-index:1}
+.is-collage .memory-slip-option:nth-child(1) .memory-slip-mark{left:14px;right:14px;top:44px;bottom:auto;width:calc(100% - 28px);height:calc(100% - 94px)}
+.is-collage .memory-slip-option:nth-child(4) .memory-slip-mark{left:12px;right:12px;top:64px;bottom:auto;width:calc(100% - 24px);height:calc(100% - 112px)}
+.is-collage .memory-slip-option:is(:nth-child(1),:nth-child(4)) .memory-slip-prompt{max-width:calc(100% - 28px)}
+.is-collage .memory-slip-option:nth-child(6) .memory-slip-mark{width:48px;height:48px;bottom:12px}
+.memory-slip-extra{margin-top:24px}
+@media(max-height:700px){
+ .memory-slip-overview.is-collage{height:clamp(456px,67vh,496px);margin-top:0}
+ .is-collage .memory-slip-option{padding:12px}
+ .is-collage .memory-slip-theme{font-size:20px}
+ .is-collage .memory-slip-prompt{left:12px;bottom:12px;font-size:11px;line-height:14px;max-width:calc(100% - 80px)}
+ .is-collage .memory-slip-mark{right:10px;bottom:12px;width:54px;height:54px}
+ .is-collage .memory-slip-option:nth-child(1) .memory-slip-mark{top:40px;height:calc(100% - 86px)}
+ .is-collage .memory-slip-option:nth-child(4) .memory-slip-mark{top:58px;height:calc(100% - 102px)}
+}
+@media(max-width:350px){.is-collage .memory-slip-theme{font-size:19px}.is-collage .memory-slip-option{padding:12px}.is-collage .memory-slip-prompt{font-size:11px;line-height:14px}}

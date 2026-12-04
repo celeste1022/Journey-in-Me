@@ -2,7 +2,7 @@ import {themes,templates,albumTemplates,artNames,sounds,collections,seedCards,se
 import {SoundPlayer} from './audio.js';
 import {cardErrors,cardFieldLabels} from './card-validation.js?v=20261118-sound-any';
 import {motionIntent,beforeRender,afterRender,animateDialog,installMotion} from './motion.js?v=20261204-paper-edge-04';
-import {memorySlipMarkup,animateMemoryCards,memoryMotionModes} from './memory-overview.js?v=20261204-memory-review-06';
+import {memorySlipMarkup,animateMemoryCards,memoryMotionModes} from './memory-overview.js?v=20261204-memory-review-07';
 import {giftPreviewMarkup,mountGiftPreview} from './gift-preview.js?v=20261118-back-to-create';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const KEY='journey-create-demo-v1';
@@ -237,7 +237,7 @@ case 'create':html=shell(`
  ].map(([action,illustration,title])=>`<button class="creation-entry" data-action="${action}"><span class="entry-mark">${createIllustration(illustration)}</span><h2>${title}</h2>${icon('chevron-right')}</button>`).join('')}</section>
  <nav class="creation-links" aria-label="Your creations and community"><button data-go="library">${createIllustration('my-creativity')}<span>My Creativity</span>${icon('chevron-right')}</button><button data-go="explore">${createIllustration('explore')}<span>Explore</span>${icon('chevron-right')}</button></nav>
 `,{title:'Create',back:false,navigation:'create',className:'create-overview'});break;
-case 'memory':html=memorySlipsEnabled?shell(memorySlipMarkup(memoryThemes(),esc,{illustrated:['illustrated','abstract'].includes(new URLSearchParams(location.search).get('art')),illustrationVersion:new URLSearchParams(location.search).get('art')==='abstract'?'v1':'v2'}),{className:'memory-slips-page'}):shell(memoryChoices(memoryThemes(),'memory-theme')+memoryTile('Create a custom theme','custom-theme',{},'pencil',true),{className:'memory-page',title:'What would you like to remember?',subtitle:'Start with what made this moment meaningful.'});break;
+case 'memory':html=memorySlipsEnabled?shell(memorySlipMarkup(memoryThemes(),esc,{illustrated:['illustrated','nature','abstract'].includes(new URLSearchParams(location.search).get('art')),illustrationVersion:new URLSearchParams(location.search).get('art')==='abstract'?'v1':new URLSearchParams(location.search).get('art')==='nature'?'v2':'v3',layout:new URLSearchParams(location.search).get('layout')==='grid'?'grid':'collage'}),{className:'memory-slips-page'}):shell(memoryChoices(memoryThemes(),'memory-theme')+memoryTile('Create a custom theme','custom-theme',{},'pencil',true),{className:'memory-page',title:'What would you like to remember?',subtitle:'Start with what made this moment meaningful.'});break;
 case 'subtheme':{const theme=selectedMemoryTheme();html=shell(memoryChoices(memorySubthemes(theme),'memory-subtheme',ui.theme)+memoryTile('Create a custom moment','custom-subtheme',{},'pencil',true),{className:'memory-page memory-subtopics',title:theme.title,subtitle:theme.description||'What would you like to keep?'});break;}
 case 'template':html=templateView();break;
 case 'editor':html=editorView();break;

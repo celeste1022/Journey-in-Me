@@ -1,5 +1,6 @@
 const studies=[...document.querySelectorAll('.motion-study')];
 const artStyle=document.querySelector('#art-style');
+const layoutStyle=document.querySelector('#layout-style');
 const replayAll=document.querySelector('#replay-all');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const playbackTimers=new WeakMap();
@@ -14,7 +15,7 @@ function loadPreviews(){
   const iframe=study.querySelector('iframe'),mode=study.dataset.mode;
   study.dataset.ready='false';study.querySelector('.replay').disabled=true;
   study.querySelector('.playback-state').textContent='正在加载…';
-  const query=new URLSearchParams({memory:'slips',art:artStyle.value,motion:mode,v:'memory-review-20261204-06'});
+  const query=new URLSearchParams({memory:'slips',art:artStyle.value,layout:layoutStyle.value,motion:mode,v:'memory-review-20261204-07'});
   iframe.src=`content.html?${query}#/memory`;
   study.querySelector('.open-preview').href=`./?${query}#/memory`;
  }
@@ -39,5 +40,6 @@ window.addEventListener('message',event=>{
 for(const study of studies)study.querySelector('.replay').addEventListener('click',()=>replay(study));
 replayAll.addEventListener('click',()=>studies.forEach(replay));
 artStyle.addEventListener('change',loadPreviews);
+layoutStyle.addEventListener('change',loadPreviews);
 reducedMotion.addEventListener('change',updateMotionNote);
 updateMotionNote();loadPreviews();

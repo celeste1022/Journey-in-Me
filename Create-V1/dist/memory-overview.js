@@ -1,3 +1,4 @@
+const collagePrompts=[['What stayed','with you?'],['How do','you feel?'],['What lit','a spark?'],['Who feels','like home?'],['What changed','for you?'],['A note for','later?']];
 const cues=[
  {lines:["What stayed", "with you?"],paths:'<path d="M36 76c-10-28 12-48 37-43 24 5 31 31 17 47-10 12-25 16-38 9-9-5-14-15-9-25 6-12 24-16 36-8"/><path class="slip-mark-faint" d="M29 71c-5-23 14-47 42-45 20 1 38 17 37 36"/>'},
  {lines:["What’s here,", "within you?"],paths:'<path d="M25 75c16-21 27-23 42-6 14 16 26 13 38-5M28 59c15-17 28-17 41-3 14 15 25 15 39 1"/><path class="slip-mark-faint" d="M23 90c20-15 30-11 42-1 12 9 24 8 38-2"/>'},
@@ -8,14 +9,15 @@ const cues=[
 ];
 export const memoryIllustrations=['moment','feeling','spark','connection','milestone','future'];
 export const memoryMotionModes=['drop','spring','drift'];
-export function memorySlipMarkup(themes,escape,{illustrated=false,illustrationVersion='v1'}={}){
+export function memorySlipMarkup(themes,escape,{illustrated=false,illustrationVersion='v1',layout='grid'}={}){
  return `<header class="memory-slip-heading"><h1>Memory</h1></header>
- <div class="memory-slip-overview" aria-label="Choose a memory direction">${themes.map((theme,index)=>{
+ <div class="memory-slip-overview ${layout==='collage'?'is-collage':''}" aria-label="Choose a memory direction">${themes.map((theme,index)=>{
   const cue=cues[index]||{lines:['What would','you like to keep?'],paths:cues[0].paths};
-  return `<button type="button" class="memory-slip-option" data-action="memory-theme" data-index="${index}">
+  const lines=layout==='collage'?(collagePrompts[index]||cue.lines):cue.lines;
+  return `${layout==='collage'&&index===6?'</div><div class="memory-slip-overview memory-slip-extra" aria-label="Your memory themes">':''}<button type="button" class="memory-slip-option" data-action="memory-theme" data-index="${index}">
    <span class="memory-slip-theme">${escape(theme.title)}</span>
-   ${illustrated&&memoryIllustrations[index]?`<img class="memory-slip-mark memory-slip-illustration" src="${new URL(`assets/memory-illustrations/${memoryIllustrations[index]}-${illustrationVersion==='v2'?'v2':'v1'}.png`,import.meta.url).href}" alt="" width="52" height="52" decoding="async">`:`<svg class="memory-slip-mark" viewBox="0 0 132 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cue.paths}</svg>`}
-   <span class="memory-slip-prompt">${cue.lines.map(escape).join('<br>')}</span>
+   ${illustrated&&memoryIllustrations[index]?`<img class="memory-slip-mark memory-slip-illustration" src="${new URL(`assets/memory-illustrations/${memoryIllustrations[index]}-${['v1','v2','v3'].includes(illustrationVersion)?illustrationVersion:'v1'}.png`,import.meta.url).href}" alt="" width="52" height="52" decoding="async">`:`<svg class="memory-slip-mark" viewBox="0 0 132 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cue.paths}</svg>`}
+   <span class="memory-slip-prompt">${lines.map(escape).join('<br>')}</span>
   </button>`;
  }).join('')}</div>
  <button type="button" class="memory-slip-own" data-action="custom-theme">Create my own theme</button>`;
