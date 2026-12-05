@@ -2,11 +2,18 @@ import {themes,templates,albumTemplates,artNames,sounds,collections,seedCards,se
 import {SoundPlayer} from './audio.js';
 import {cardErrors,cardFieldLabels} from './card-validation.js?v=20261118-sound-any';
 import {motionIntent,beforeRender,afterRender,animateDialog,installMotion} from './motion.js?v=20261204-paper-edge-04';
-import {memorySlipMarkup,animateMemoryCards,memoryMotionModes} from './memory-overview.js?v=20261204-memory-review-07';
+import {memorySlipMarkup,animateMemoryCards,cancelMemoryCardMotion,memoryMotionModes} from './memory-overview.js?v=20261205-theme-editor-02';
+import {mountThemeEditor} from './theme-editor.js?v=20261205-theme-editor-02';
 import {giftPreviewMarkup,mountGiftPreview} from './gift-preview.js?v=20261118-back-to-create';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const KEY='journey-create-demo-v1';
-const memorySlipsEnabled=new URLSearchParams(location.search).get('memory')==='slips';
+// The approved Memory experience is the default. Explicit review parameters
+// still allow earlier artwork, layouts and motion studies to be compared.
+const memoryParams=new URLSearchParams(location.search);
+const memorySlipsEnabled=memoryParams.get('memory')!=='classic';
+const memoryArt=memoryParams.get('art')||'illustrated';
+const memoryPresentation={illustrated:memoryArt!=='line',illustrationVersion:memoryArt==='abstract'?'v1':memoryArt==='nature'?'v2':'v3',layout:memoryParams.get('layout')==='grid'?'grid':'collage'};
+const memoryEntryMotion=memoryParams.get('motion')??'drift';
 const clone=o=>structuredClone(o), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const db=read()||{cards:clone(seedCards),albums:clone(seedAlbums),drafts:[],giftDrafts:[],wishlist:[],snapshots:{}};
@@ -27,7 +34,7 @@ db.customSubthemes ||= {};
 function refreshDemoAlbumCover(a){if(!a||a.type!=='album')return;const i=['album-seed-0','album-seed-1'].indexOf(a.id);if(i>=0&&(!a.photo||a.photo==='art:'+i))a.photo='album-art:'+i}
 db.albums.forEach(refreshDemoAlbumCover);db.albumDrafts.forEach(refreshDemoAlbumCover);refreshDemoAlbumCover(db.currentAlbum);
 (db.currentGift?.items||[]).forEach(refreshDemoAlbumCover);(db.currentGift?.collectionItems||[]).forEach(refreshDemoAlbumCover);
-let giftCinema=null;
+let giftCinema=null,themeEditor=null,pendingThemeFocus=null;
 let card=db.currentCard||newCard(),album=db.currentAlbum||newAlbum(),gift=db.currentGift||{recipient:'',occasion:'Birthday',kind:'',items:[],speaker:0,color:'Paper white',engraving:'',collection:null};
 let ui={theme:0,template:0,photoFor:'card',photoReturn:'editor',soundFor:'card',soundReturn:'editor',libraryType:'card',libraryStatus:'completed',artistCategory:'All',soundCategory:'All',collectionCategory:'All',search:'',soundSearch:'',pickSound:null,soundExpanded:false,collection:0,speaker:0,selected:[],selectionType:'card',detail:null,detailOrigin:'library',shareMode:'share',shareReturn:'detail',recordStage:'permission',recordPaused:false,recordSeconds:0,recordBlob:null,flipped:false,physical:false,writingStep:0,hardwareConnected:false,hardwareCard:false,order:'',orderReturn:'detail',error:'',mixSaved:false};
 try{ui={...ui,...JSON.parse(sessionStorage.getItem(KEY+'-view')||'{}')}}catch{}
@@ -237,7 +244,7 @@ case 'create':html=shell(`
  ].map(([action,illustration,title])=>`<button class="creation-entry" data-action="${action}"><span class="entry-mark">${createIllustration(illustration)}</span><h2>${title}</h2>${icon('chevron-right')}</button>`).join('')}</section>
  <nav class="creation-links" aria-label="Your creations and community"><button data-go="library">${createIllustration('my-creativity')}<span>My Creativity</span>${icon('chevron-right')}</button><button data-go="explore">${createIllustration('explore')}<span>Explore</span>${icon('chevron-right')}</button></nav>
 `,{title:'Create',back:false,navigation:'create',className:'create-overview'});break;
-case 'memory':html=memorySlipsEnabled?shell(memorySlipMarkup(memoryThemes(),esc,{illustrated:['illustrated','nature','abstract'].includes(new URLSearchParams(location.search).get('art')),illustrationVersion:new URLSearchParams(location.search).get('art')==='abstract'?'v1':new URLSearchParams(location.search).get('art')==='nature'?'v2':'v3',layout:new URLSearchParams(location.search).get('layout')==='grid'?'grid':'collage'}),{className:'memory-slips-page'}):shell(memoryChoices(memoryThemes(),'memory-theme')+memoryTile('Create a custom theme','custom-theme',{},'pencil',true),{className:'memory-page',title:'What would you like to remember?',subtitle:'Start with what made this moment meaningful.'});break;
+case 'memory':html=memorySlipsEnabled?shell(memorySlipMarkup(memoryThemes(),esc,memoryPresentation),{className:'memory-slips-page'}):shell(memoryChoices(memoryThemes(),'memory-theme')+memoryTile('Create a custom theme','custom-theme',{},'pencil',true),{className:'memory-page',title:'What would you like to remember?',subtitle:'Start with what made this moment meaningful.'});break;
 case 'subtheme':{const theme=selectedMemoryTheme();html=shell(memoryChoices(memorySubthemes(theme),'memory-subtheme',ui.theme)+memoryTile('Create a custom moment','custom-subtheme',{},'pencil',true),{className:'memory-page memory-subtopics',title:theme.title,subtitle:theme.description||'What would you like to keep?'});break;}
 case 'template':html=templateView();break;
 case 'editor':html=editorView();break;
@@ -279,10 +286,10 @@ case 'order-result':html=shell(`<div class="empty"><span class="result-icon">${i
 case 'public-card':{let target;try{target=JSON.parse(localStorage.getItem('journey-share-'+new URLSearchParams(location.hash.split('?')[1]).get('id')))}catch{}if(target){ui.sharedItems=target.type==='gift'?(target.items.length?target.items:target.blessing?[target.blessing]:[]):target.type==='album'?target.snapshots||[]:[];const cover=target.type==='gift'?(ui.sharedItems[0]||{name:collections.find(c=>c.id===target.collection)?.title||'A gift for you'}):target;html=shell(paperCard(cover,{large:true})+mediaPlayer()+ (ui.sharedItems.length?creationGrid(ui.sharedItems,{action:'shared-item'}):''),{title:target.name||'A gift for '+target.recipient})}else html=shell('<div class="empty"><p>This demo link is only available in the browser where it was created.</p></div>',{title:'A little moment'});break;}
 case 'reflection':case 'friends':case 'practice':case 'share-hub':html=shell(`<div class="empty"><h2>${({reflection:'Reflection',friends:'Friends',practice:'Practice','share-hub':'Share'})[route]}</h2><p>This demo focuses on Create.</p>${primary('Explore Create','create')}</div>`,{navigation:route==='practice'?'practice':route==='share-hub'?'share-hub':'home'});break;
 default:html=shell('<div class="empty"><p>This page is not available.</p></div>',{title:'Journey in Me',footer:primary('Back to Create','create')});}
-app.dataset.route=route;app.innerHTML=html;rememberUI();icons();if(route==='editor')syncCardValidation();if(route==='share'||route==='export')renderQR();if(route==='crop')updateCrop();updatePlayer();afterRender(app,route,motionBefore);if(route==='gift-preview')mountGift();if(route==='memory'&&memorySlipsEnabled)animateMemoryCards(app,new URLSearchParams(location.search).get('motion'),{delay:motionBefore.paper?.kind==='open'?320:0});}
+app.dataset.route=route;app.innerHTML=html;rememberUI();icons();if(route==='editor')syncCardValidation();if(route==='share'||route==='export')renderQR();if(route==='crop')updateCrop();updatePlayer();afterRender(app,route,motionBefore);if(route==='gift-preview')mountGift();if(route==='memory'&&memorySlipsEnabled){if(pendingThemeFocus!==null){const target=app.querySelector(`[data-action="memory-theme"][data-index="${pendingThemeFocus}"]`);target?.scrollIntoView({block:'nearest'});target?.focus({preventScroll:true});pendingThemeFocus=null;}animateMemoryCards(app,memoryEntryMotion,{delay:motionBefore.paper?.kind==='open'?400:0});}else cancelMemoryCardMotion(app);}
 function updatePlayer(){giftCinema?.audioChanged(player.playing);const intro=document.querySelector('.intro-player button');if(intro){const label=player.playing?'Pause album intro':'Play album intro';if(intro.getAttribute('aria-label')!==label){intro.setAttribute('aria-label',label);intro.innerHTML=icon(player.playing?'pause':'play');icons()}}document.querySelectorAll('[data-current]').forEach(n=>n.textContent=time(player.current));document.querySelectorAll('[data-duration]').forEach(n=>n.textContent=time(player.duration));document.querySelectorAll('[data-audio-progress]').forEach(n=>{n.max=player.duration;n.value=player.current;n.style.setProperty('--progress',100*player.current/player.duration+'%')});document.querySelectorAll('.play-button').forEach(b=>{const label=player.playing?'Pause':'Play';if(b.getAttribute('aria-label')!==label){b.setAttribute('aria-label',label);b.innerHTML=icon(player.playing?'pause':'play');icons()}})}
-function openModal(title,content,buttons){modal.classList.remove('album-preview-dialog','card-options-sheet');if(modal.open)modal.close();modal.innerHTML=`<h2 id="dialog-title">${esc(title)}</h2>${content}${buttons}`;modal.setAttribute('aria-labelledby','dialog-title');modal.showModal();icons();animateDialog(modal);(modal.querySelector('input,textarea')||(/delete|remove|replace|reset/i.test(title)?modal.querySelector('[data-action=close-modal]'):null)||modal.querySelector('button'))?.focus()}
-function closeModal(){if(modal.open)modal.close();player.pause()}
+function openModal(title,content,buttons){themeEditor?.destroy();themeEditor=null;modal.classList.remove('album-preview-dialog','card-options-sheet');if(modal.open)modal.close();modal.innerHTML=`<h2 id="dialog-title">${esc(title)}</h2>${content}${buttons}`;modal.setAttribute('aria-labelledby','dialog-title');modal.showModal();icons();animateDialog(modal);(modal.querySelector('input,textarea')||(/delete|remove|replace|reset/i.test(title)?modal.querySelector('[data-action=close-modal]'):null)||modal.querySelector('button'))?.focus()}
+function closeModal(){themeEditor?.destroy();themeEditor=null;if(modal.open)modal.close();player.pause()}
 function giftSave(){gift.id=gift.id||uid('gift');gift.savedAt=today();db.giftDrafts=db.giftDrafts.filter(g=>g.id!==gift.id);db.giftDrafts.unshift(clone(gift));persist()}
 function openGiftSummary(){giftSave();go('gift-summary')}
 function shareItem(item,kind='share'){ui.shareItem=clone(item);ui.shareReturn=route;ui.shareToken=uid('share');try{localStorage.setItem('journey-share-'+ui.shareToken,JSON.stringify(item))}catch{}ui.shareUrl=location.origin+location.pathname+'#/public-card?id='+ui.shareToken;ui.flipped=false;go(kind)}
@@ -511,8 +518,30 @@ function memoryThemes(){return [...themes.map((t,i)=>({...t,id:'theme-'+i})),...
 function selectedMemoryTheme(){return memoryThemes()[ui.theme]||memoryThemes()[0]}
 function memorySubthemes(theme){return [...new Set([...(theme.items||[]),...(db.customSubthemes[theme.id]||[])])]}
 function customOption(title,sub,action){return `<button class="option-row custom-option" data-action="${action}"><span><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>${icon('plus')}</button>`}
-function openCustomMemory(kind){ui.customMemoryKind=kind;const isTheme=kind==='theme';openModal(isTheme?'Create a theme':'Your own moment',`<form id="custom-memory-form" class="custom-form"><label class="field"><span>${isTheme?'Theme name':'Moment name'}</span><input id="custom-memory-name" name="custom-memory-name" maxlength="${isTheme?48:80}" autocomplete="off" placeholder="${isTheme?'e.g. Our little rituals':'e.g. Sunday tea with Mum'}" aria-describedby="custom-memory-error"></label><p id="custom-memory-error" role="alert"></p><button type="submit" class="primary">${isTheme?'Create theme':'Use this moment'}</button></form>`,secondary('Cancel','close-modal'))}
-function saveCustomMemory(){const input=$('#custom-memory-name');if(!input)return;const value=input.value.trim().replace(/\s+/g,' ');const error=$('#custom-memory-error');if(!value){error.className='inline-error';error.textContent='Enter a name to continue.';input.setAttribute('aria-invalid','true');input.focus();return}if(ui.customMemoryKind==='theme'){const all=memoryThemes();let index=all.findIndex(t=>t.title.toLocaleLowerCase()===value.toLocaleLowerCase());if(index<0){db.customThemes.push({id:uid('theme'),title:value,description:'A memory that is yours to name.',items:[]});index=memoryThemes().length-1}ui.theme=index;persist();closeModal();go('subtheme');}else{const theme=selectedMemoryTheme(),existing=memorySubthemes(theme).find(t=>t.toLocaleLowerCase()===value.toLocaleLowerCase());if(!existing){db.customSubthemes[theme.id] ||= [];db.customSubthemes[theme.id].push(value)}persist();closeModal();beginCard('memory',theme.title,existing||value)}}
+function openCustomMemory(kind){
+ ui.customMemoryKind=kind;
+ if(kind==='theme'){
+  themeEditor?.destroy();if(modal.open)modal.close();modal.classList.remove('album-preview-dialog','card-options-sheet');
+  themeEditor=mountThemeEditor(modal,{onSave:saveMemoryTheme,onCancel:closeModal});modal.showModal();animateDialog(modal);themeEditor.focus();return;
+ }
+ openModal('Your own moment',`<form id="custom-memory-form" class="custom-form"><label class="field"><span>Moment name</span><input id="custom-memory-name" name="custom-memory-name" maxlength="80" autocomplete="off" placeholder="e.g. Sunday tea with Mum" aria-describedby="custom-memory-error"></label><p id="custom-memory-error" role="alert"></p><button type="submit" class="primary">Use this moment</button></form>`,secondary('Cancel','close-modal'));
+}
+function saveMemoryTheme({title,description,photo}){
+ if(memoryThemes().some(theme=>theme.title.toLocaleLowerCase()===title.toLocaleLowerCase()))return {error:'A theme with this name already exists. Choose another name.',field:'name'};
+ const index=memoryThemes().length;
+ db.customThemes.push({id:uid('theme'),title,description,photo,items:[]});
+ if(!persist()){db.customThemes.pop();return {error:'There is not enough storage to save this theme. Try a smaller photo or use the default illustration.'};}
+ ui.theme=index;pendingThemeFocus=index;closeModal();go('memory',{remember:false});notify('Theme created');return {};
+}
+function saveCustomMemory(){
+ const input=$('#custom-memory-name');if(!input)return;
+ const value=input.value.trim().replace(/\s+/g,' '),error=$('#custom-memory-error');
+ if(!value){error.className='inline-error';error.textContent='Enter a name to continue.';input.setAttribute('aria-invalid','true');input.focus();return;}
+ const theme=selectedMemoryTheme(),existing=memorySubthemes(theme).find(t=>t.toLocaleLowerCase()===value.toLocaleLowerCase());
+ if(!existing){db.customSubthemes[theme.id] ||= [];db.customSubthemes[theme.id].push(value);}
+ persist();closeModal();beginCard('memory',theme.title,existing||value);
+}
+
 function openArrangeMenu(id){const item=albumCards().find(c=>c.id===id),i=album.cardIds.indexOf(id);if(!item)return;openModal(item.name,`<div class="menu-list">${row('Move earlier','','move-card',{id,dir:-1},i===0)}${row('Move later','','move-card',{id,dir:1},i===album.cardIds.length-1)}${row('Remove from album','Keeps the original in My Creativity','remove-album-card',{id})}</div>`,secondary('Done','close-modal'))}
 function rememberFinishedGift(){gift.presentationComplete=true;giftSave();try{const records=JSON.parse(localStorage.getItem('journey-created-gifts')||'[]');const item={id:gift.id,recipient:gift.recipient||'you',date:today(),kind:gift.kind};localStorage.setItem('journey-created-gifts',JSON.stringify([item,...(Array.isArray(records)?records:[]).filter(x=>x.id!==item.id)]));}catch{}}
 function mountGift(){player.pause();giftCinema=mountGiftPreview(app.querySelector('.gift-cinema'),{completed:!!gift.presentationComplete,onComplete:rememberFinishedGift})}

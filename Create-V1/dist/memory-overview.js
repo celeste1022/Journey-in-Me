@@ -1,4 +1,5 @@
-const collagePrompts=[['What stayed','with you?'],['How do','you feel?'],['What lit','a spark?'],['Who feels','like home?'],['What changed','for you?'],['A note for','later?']];
+import {defaultThemeIllustration} from './theme-crop.js?v=20261205-theme-editor';
+import {memoryCardLayout,memoryCaptions} from './memory-card-rules.js?v=20261205-card-rules';
 const cues=[
  {lines:["What stayed", "with you?"],paths:'<path d="M36 76c-10-28 12-48 37-43 24 5 31 31 17 47-10 12-25 16-38 9-9-5-14-15-9-25 6-12 24-16 36-8"/><path class="slip-mark-faint" d="M29 71c-5-23 14-47 42-45 20 1 38 17 37 36"/>'},
  {lines:["What’s here,", "within you?"],paths:'<path d="M25 75c16-21 27-23 42-6 14 16 26 13 38-5M28 59c15-17 28-17 41-3 14 15 25 15 39 1"/><path class="slip-mark-faint" d="M23 90c20-15 30-11 42-1 12 9 24 8 38-2"/>'},
@@ -9,30 +10,39 @@ const cues=[
 ];
 export const memoryIllustrations=['moment','feeling','spark','connection','milestone','future'];
 export const memoryMotionModes=['drop','spring','drift'];
-export function memorySlipMarkup(themes,escape,{illustrated=false,illustrationVersion='v1',layout='grid'}={}){
+export function memorySlipMarkup(themes,escape,{illustrated=true,illustrationVersion='v3',layout='collage'}={}){
+ const arrangement=memoryCardLayout(themes.length),collage=layout==='collage';
  return `<header class="memory-slip-heading"><h1>Memory</h1></header>
- <div class="memory-slip-overview ${layout==='collage'?'is-collage':''}" aria-label="Choose a memory direction">${themes.map((theme,index)=>{
-  const cue=cues[index]||{lines:['What would','you like to keep?'],paths:cues[0].paths};
-  const lines=layout==='collage'?(collagePrompts[index]||cue.lines):cue.lines;
-  return `${layout==='collage'&&index===6?'</div><div class="memory-slip-overview memory-slip-extra" aria-label="Your memory themes">':''}<button type="button" class="memory-slip-option" data-action="memory-theme" data-index="${index}">
-   <span class="memory-slip-theme">${escape(theme.title)}</span>
-   ${illustrated&&memoryIllustrations[index]?`<img class="memory-slip-mark memory-slip-illustration" src="${new URL(`assets/memory-illustrations/${memoryIllustrations[index]}-${['v1','v2','v3'].includes(illustrationVersion)?illustrationVersion:'v1'}.png`,import.meta.url).href}" alt="" width="52" height="52" decoding="async">`:`<svg class="memory-slip-mark" viewBox="0 0 132 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cue.paths}</svg>`}
-   <span class="memory-slip-prompt">${lines.map(escape).join('<br>')}</span>
+ <div class="memory-slip-overview ${collage?'is-collage':''}" ${collage?`style="--collage-height:${arrangement.height}"`:''} aria-label="Choose a memory direction">${themes.map((theme,index)=>{
+  const cue=cues[index]||{lines:['Your own','memory'],paths:cues[0].paths},slot=arrangement.slots[index];
+  const caption=theme.custom?escape(theme.description||'Your own memory'):collage?escape(memoryCaptions[index]||'Your own memory'):cue.lines.map(escape).join('<br>');
+  const image=theme.custom?`<img class="memory-slip-mark ${theme.photo?'memory-slip-photo':'memory-slip-illustration'}" src="${escape(theme.photo||defaultThemeIllustration)}" alt="" width="58" height="58" decoding="async">`:null;
+  const position=collage?`style="--card-left:${slot.left}%;--card-width:${slot.width}%;--card-top:${slot.top};--card-height:${slot.height};--slip-rotation:${slot.angle}deg"`:'';
+  return `<button type="button" class="memory-slip-option ${theme.custom?'is-personal':''}" data-action="memory-theme" data-index="${index}" ${position}>
+   <span class="memory-slip-theme" title="${escape(theme.title)}">${escape(theme.title)}</span>
+   ${image||(illustrated&&memoryIllustrations[index]?`<img class="memory-slip-mark memory-slip-illustration" src="${new URL(`assets/memory-illustrations/${memoryIllustrations[index]}-${['v1','v2','v3'].includes(illustrationVersion)?illustrationVersion:'v1'}.png`,import.meta.url).href}" alt="" width="58" height="58" decoding="async">`:`<svg class="memory-slip-mark" viewBox="0 0 132 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cue.paths}</svg>`)}
+   <span class="memory-slip-prompt">${caption}</span>
   </button>`;
  }).join('')}</div>
  <button type="button" class="memory-slip-own" data-action="custom-theme">Create my own theme</button>`;
 }
 
-// Move the actual paper button, including its edge and shadow. The baseline
-// CSS stays visible if motion is unavailable, cancelled, or reduced.
+// A long collection animates in the same small staggered groups when its cards
+// enter view. Each real button carries its paper, border and contents together.
 const activeDrops=new WeakMap();
+export function cancelMemoryCardMotion(root){
+ const active=activeDrops.get(root);if(!active)return;
+ active.observer?.disconnect();for(const animation of active.animations)animation.cancel();activeDrops.delete(root);
+}
 export function animateMemoryCards(root,mode,{delay=0}={}){
- for(const animation of activeDrops.get(root)||[])animation.cancel();
- activeDrops.delete(root);
+ cancelMemoryCardMotion(root);
  if(!memoryMotionModes.includes(mode)||matchMedia('(prefers-reduced-motion: reduce)').matches)return [];
- const animations=[...root.querySelectorAll('.memory-slip-option')].map((card,index)=>{
+ const cards=[...root.querySelectorAll('.memory-slip-option')],animations=[],played=new Set(),content=root.querySelector('.content');
+ const active={animations,observer:null};activeDrops.set(root,active);
+ function play(card,index,initial=false){
+  if(played.has(card))return;played.add(card);
   const style=getComputedStyle(card),baseY=parseFloat(style.getPropertyValue('--slip-offset'))||0,baseAngle=parseFloat(style.getPropertyValue('--slip-rotation'))||0;
-  const side=index%2===0?-1:1,row=Math.floor(index/2),height=mode==='drift'?112:88+row*16;
+  const order=index%6,side=order%2===0?-1:1,row=Math.floor(order/2),height=mode==='drift'?112:88+row*16;
   const frames=Array.from({length:61},(_,step)=>{
    const t=step/60;let y,angle,x;
    if(mode==='drop'){
@@ -47,10 +57,14 @@ export function animateMemoryCards(root,mode,{delay=0}={}){
    }
    return {offset:t,opacity:Math.min(1,t/.14),transform:`translate(${x}px,${baseY+y}px) rotate(${baseAngle+angle}deg)`};
   });
-  const animation=card.animate(frames,{duration:mode==='drop'?560:mode==='spring'?820:1120,delay:delay+row*65+(index%2)*40,fill:'backwards',easing:'linear'});
-  animation.finished.then(()=>animation.cancel(),()=>{});
-  return animation;
- });
- activeDrops.set(root,animations);
+  const animation=card.animate(frames,{duration:mode==='drop'?560:mode==='spring'?820:1120,delay:(initial?delay:0)+row*65+(order%2)*40,fill:'backwards',easing:'linear'});
+  animation.finished.then(()=>animation.cancel(),()=>{});animations.push(animation);
+ }
+ const bounds=content?.getBoundingClientRect()||{top:0,bottom:innerHeight};
+ cards.forEach((card,index)=>{const rect=card.getBoundingClientRect();if(rect.bottom>bounds.top&&rect.top<bounds.bottom)play(card,index,true);});
+ if(typeof IntersectionObserver==='function'){
+  active.observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){play(entry.target,cards.indexOf(entry.target));active.observer.unobserve(entry.target);}},{root:content,threshold:.04});
+  cards.forEach(card=>{if(!played.has(card))active.observer.observe(card);});
+ }else cards.forEach((card,index)=>play(card,index,true));
  return animations;
 }
