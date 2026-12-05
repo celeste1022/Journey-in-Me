@@ -32,12 +32,15 @@ jobs:
       - name: Assemble unified application
         run: python3 Integration/assemble.py . practice-source _site
       - name: Validate original flows
-        run: node --test Speaker-Connection/tests/flow.test.mjs Create-V1/tests/card-validation.test.mjs Integration/navigation.test.mjs
+        run: node --test Speaker-Connection/tests/flow.test.mjs Create-V1/tests/*.test.mjs Integration/navigation.test.mjs
       - name: Validate integration
         run: python3 Integration/test_assembly.py . practice-source
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
